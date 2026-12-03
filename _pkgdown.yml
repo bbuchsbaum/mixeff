@@ -52,6 +52,7 @@ reference:
   - df_for_contrast
   - estimability
   - inference_options
+  - boundary_policy
   - inference_table
   - bootstrap_control
   - parametric_bootstrap

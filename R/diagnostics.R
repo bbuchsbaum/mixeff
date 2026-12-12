@@ -317,6 +317,7 @@ mm_diagnostic_code_registry <- list(
   ),
   optimizer_nonconvergence             = list(bucket = "fit_note"),
   optimizer_recovery                   = list(bucket = "fit_note"),
+  optimizer_route_fallback             = list(bucket = "fit_note"),
   pirls_failure                        = list(bucket = "fit_note"),
 
   # --- Inference / serialization

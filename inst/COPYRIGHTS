@@ -12,14 +12,32 @@ inst/LICENSE.note). Crates listing no explicit notice line publish under
 their declared license with copyright retained by their authors (see
 inst/AUTHORS).
 
+aho-corasick 1.1.5:
+  Copyright (c) 2015 Andrew Gallant
+
+atomic-wait 1.1.0:
+  Copyright (c) 2022, Mara Bos <m-ou.se@m-ou.se>
+
 autocfg 1.5.0:
   Copyright (c) 2018 Josh Stone
+
+bitflags 2.13.2:
+  Copyright (c) 2014 The Rust Project Developers
 
 block-buffer 0.10.4:
   Copyright (c) 2018-2019 The RustCrypto Project Developers
 
 bytemuck 1.25.0:
   Copyright (c) 2019 Daniel "Lokathor" Gee.
+
+bytemuck_derive 1.12.1:
+  Copyright (c) 2019 Daniel "Lokathor" Gee.
+
+byteorder 1.5.1:
+  Copyright (c) 2015 Andrew Gallant
+
+cc 1.14.0:
+  Copyright (c) 2014 Alex Crichton
 
 cfg-if 1.0.4:
   Copyright (c) 2014 Alex Crichton
@@ -30,6 +48,29 @@ cobyla 1.0.0:
 cpufeatures 0.2.17:
   Copyright (c) 2020-2025 The RustCrypto Project Developers
 
+crossbeam 0.8.5:
+  Copyright 2019 The Crossbeam Project Developers
+  Copyright (c) 2019 The Crossbeam Project Developers
+
+crossbeam-channel 0.5.17:
+  Copyright (c) 2019 The Crossbeam Project Developers
+  Copyright (c) 2009 The Go Authors. All rights reserved.
+
+crossbeam-deque 0.8.8:
+  Copyright (c) 2019 The Crossbeam Project Developers
+
+crossbeam-epoch 0.9.21:
+  Copyright (c) 2019 The Crossbeam Project Developers
+
+crossbeam-queue 0.3.14:
+  Copyright (c) 2019 The Crossbeam Project Developers
+
+crossbeam-utils 0.8.23:
+  Copyright (c) 2019 The Crossbeam Project Developers
+
+crunchy 0.2.4:
+  Copyright 2017-2023 Eira Fransham.
+
 crypto-common 0.1.7:
   Copyright (c) 2021 RustCrypto Developers
 
@@ -39,11 +80,74 @@ csv 1.4.0:
 csv-core 0.1.13:
   Copyright (c) 2015 Andrew Gallant
 
+defer 0.2.1:
+  Copyright (c) 2017 Andrew Hickman
+
 digest 0.10.7:
   Copyright (c) 2017 Artyom Pavlov
 
+dyn-stack 0.13.2:
+  Copyright (c) 2022 sarah
+
+dyn-stack-macros 0.1.3:
+  Copyright (c) 2025 sarah quiñones el kazdadi
+
+either 1.19.0:
+  Copyright (c) 2015
+
+enum-as-inner 0.6.1:
+  Copyright (c) 2015 The trust-dns Developers
+  Copyright (c) 2017 Google LLC.
+
+equator 0.6.0:
+  Copyright (c) 2023 sarah
+
+equator 0.4.2:
+  Copyright (c) 2023 sarah
+
+equator-macro 0.6.0:
+  Copyright (c) 2023 sarah
+
+equator-macro 0.4.2:
+  Copyright (c) 2023 sarah
+
 equivalent 1.0.2:
   Copyright (c) 2016--2023
+
+faer 0.24.4:
+  Copyright (c) 1992-2025 The University of Tennessee and The University
+  Copyright (c) 2000-2025 The University of California Berkeley. All
+  Copyright (c) 2006-2025 The University of Colorado Denver.  All rights
+
+find-msvc-tools 0.1.18:
+  Copyright (c) 2014 Alex Crichton
+
+gemm 0.19.0:
+  Copyright (c) 2021 sarah
+
+gemm-c32 0.19.0:
+  Copyright (c) 2021 sarah
+
+gemm-c64 0.19.0:
+  Copyright (c) 2021 sarah
+
+gemm-common 0.19.0:
+  Copyright (c) 2021 sarah
+
+gemm-f16 0.19.0:
+  Copyright (c) 2021 sarah
+
+gemm-f32 0.19.0:
+  Copyright (c) 2021 sarah
+
+gemm-f64 0.19.0:
+  Copyright (c) 2021 sarah
+
+generativity 1.2.1:
+  Copyright (c) 2019, 2022 Christopher Durham (CAD97)
+
+generator 0.8.12:
+  Copyright (c) 2017 Xudong Huang
 
 generic-array 0.14.7:
   Copyright (c) 2015 Bartłomiej Kamiński
@@ -55,8 +159,14 @@ getrandom 0.2.17:
 hashbrown 0.17.0:
   Copyright (c) 2016 Amanieu d'Antras
 
+heck 0.5.0:
+  Copyright (c) 2015 The Rust Project Developers
+
 indexmap 2.14.0:
   Copyright (c) 2016--2017
+
+interpol 0.2.1:
+  Copyright (c) 2020 Hideyuki Tanaka
 
 lazy_static 1.5.0:
   Copyright (c) 2010 The Rust Project Developers
@@ -77,6 +187,12 @@ libm 0.2.16:
 log 0.4.29:
   Copyright (c) 2014 The Rust Project Developers
 
+loom 0.7.3:
+  Copyright (c) 2019 Carl Lerche
+
+matchers 0.2.0:
+  Copyright (c) 2019 Eliza Weisman
+
 matrixmultiply 0.3.10:
   Copyright (c) 2016 - 2023 Ulrik Sverdrup "bluss"
   Copyright (c) 2021 DutchGhost [constparse.rs]
@@ -92,6 +208,10 @@ nalgebra 0.33.3:
 
 ndarray 0.13.1:
   Copyright (c) 2015 - 2018 Ulrik Sverdrup "bluss",
+
+nu-ansi-term 0.50.3:
+  Copyright (c) 2014 Benjamin Sago
+  Copyright (c) 2021-2022 The Nushell Project Developers
 
 num-bigint 0.4.6:
   Copyright (c) 2014 The Rust Project Developers
@@ -114,9 +234,21 @@ num-traits 0.2.19:
 num-traits 0.1.43:
   Copyright (c) 2014 The Rust Project Developers
 
+num_cpus 1.17.0:
+  Copyright (c) 2015-2025 Sean McArthur
+
 ppv-lite86 0.2.21:
   Copyright 2019 The CryptoCorrosion Contributors
   Copyright (c) 2019 The CryptoCorrosion Contributors
+
+private-gemm-x86 0.1.22:
+  Copyright (c) 2025 sarah quiñones el kazdadi
+
+pulp 0.22.3:
+  Copyright (c) 2021 sarah
+
+qd 0.8.0:
+  Copyright (c) 2025 sarah quiñones el kazdadi
 
 rand 0.8.6:
   Copyright 2018 Developers of the Rand project
@@ -133,12 +265,36 @@ rand_core 0.6.4:
 rand_distr 0.4.3:
   Copyright 2018 Developers of the Rand project
 
+raw-cpuid 11.6.0:
+  Copyright (c) 2015 Gerd Zellweger
+
 rawpointer 0.2.1:
   Copyright (c) 2015
+
+rayon 1.12.0:
+  Copyright (c) 2010 The Rust Project Developers
+
+rayon-core 1.13.0:
+  Copyright (c) 2010 The Rust Project Developers
+
+reborrow 0.5.5:
+  Copyright (c) 2022 sarah
+
+regex-automata 0.4.18:
+  Copyright (c) 2014 The Rust Project Developers
+
+regex-syntax 0.8.11:
+  Copyright (c) 2014 The Rust Project Developers
 
 safe_arch 0.7.4:
   Copyright (c) 2023 Daniel "Lokathor" Gee.
   Copyright (c) 2020 Daniel "Lokathor" Gee.
+
+same-file 1.0.6:
+  Copyright (c) 2017 Andrew Gallant
+
+scoped-tls 1.0.1:
+  Copyright (c) 2014 Alex Crichton
 
 serde_spanned 0.6.9:
   Copyright (c) Individual contributors
@@ -148,14 +304,33 @@ sha2 0.10.9:
   Copyright (c) 2009-2013 Mozilla Foundation
   Copyright (c) 2016 Artyom Pavlov
 
+sharded-slab 0.1.7:
+  Copyright (c) 2019 Eliza Weisman
+
+shlex 2.0.1:
+  Copyright 2015 Nicholas Allegra (comex).
+  Copyright (c) 2015 Nicholas Allegra (comex).
+
 simba 0.9.1:
   Copyright 2020 Sébastien Crozet
+
+smallvec 1.16.6:
+  Copyright (c) 2018 The Servo Project Developers
+
+spindle 0.2.6:
+  Copyright (c) 2025 sarah quiñones el kazdadi
 
 sprs 0.7.1:
   Copyright (c) 2015 The sprs Developers
 
 statrs 0.18.0:
   Copyright (c) 2016 Michael Ma
+
+sysctl 0.6.0:
+  Copyright (c) 2017 Johannes Lundberg
+
+thread_local 1.1.10:
+  Copyright (c) 2016 The Rust Project Developers
 
 toml 0.8.23:
   Copyright (c) Individual contributors
@@ -165,6 +340,18 @@ toml_datetime 0.6.11:
 
 toml_edit 0.22.27:
   Copyright (c) Individual contributors
+
+tracing 0.1.44:
+  Copyright (c) 2019 Tokio Contributors
+
+tracing-core 0.1.36:
+  Copyright (c) 2019 Tokio Contributors
+
+tracing-log 0.2.0:
+  Copyright (c) 2019 Tokio Contributors
+
+tracing-subscriber 0.3.23:
+  Copyright (c) 2019 Tokio Contributors
 
 typenum 1.20.0:
   Copyright 2014 Paho Lurie-Gregg
@@ -176,8 +363,62 @@ unicode-ident 1.0.24:
 version_check 0.9.5:
   Copyright (c) 2017-2018 Sergio Benitez
 
+walkdir 2.5.1:
+  Copyright (c) 2015 Andrew Gallant
+
 wide 0.7.33:
   Copyright (c) 2020 Daniel "Lokathor" Gee.
+
+winapi-util 0.1.11:
+  Copyright (c) 2017 Andrew Gallant
+
+windows-core 0.100.0:
+  Copyright (c) Microsoft Corporation.
+
+windows-implement 0.100.0:
+  Copyright (c) Microsoft Corporation.
+
+windows-interface 0.100.0:
+  Copyright (c) Microsoft Corporation.
+
+windows-link 0.100.0:
+  Copyright (c) Microsoft Corporation.
+
+windows-link 0.2.1:
+  Copyright (c) Microsoft Corporation.
+
+windows-result 0.100.0:
+  Copyright (c) Microsoft Corporation.
+
+windows-strings 0.100.0:
+  Copyright (c) Microsoft Corporation.
+
+windows-sys 0.61.2:
+  Copyright (c) Microsoft Corporation.
+
+windows-sys 0.42.0:
+  Copyright (c) Microsoft Corporation.
+
+windows_aarch64_gnullvm 0.42.2:
+  Copyright (c) Microsoft Corporation.
+
+windows_aarch64_msvc 0.42.2:
+  Copyright (c) Microsoft Corporation.
+
+windows_i686_gnu 0.42.2:
+  Copyright (c) Microsoft Corporation.
+
+windows_i686_msvc 0.42.2:
+  Copyright (c) Microsoft Corporation.
+
+windows_x86_64_gnu 0.42.2:
+  Copyright (c) Microsoft Corporation.
+
+windows_x86_64_gnullvm 0.42.2:
+  Copyright (c) Microsoft Corporation.
+
+windows_x86_64_msvc 0.42.2:
+  Copyright (c) Microsoft Corporation.
 
 zerocopy 0.8.48:
   Copyright 2023 The Fuchsia Authors

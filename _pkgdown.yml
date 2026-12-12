@@ -41,6 +41,7 @@ reference:
   contents:
   - contrast
   - test_effect
+  - boundary_policy
   - test_random_effect
   - anova.mm_lmm
   - anova.mm_glmm

@@ -37,7 +37,7 @@ rand = '0.8'
 # enabling it is the upstream-sanctioned integration path, not a private
 # reach-in. (`fixed_effect_fitted()`, used by the bridge, is now stable
 # default-API upstream and needs no feature gate.)
-mixeff-rs = { path = 'upstream/mixeff-rs', default-features = false, features = ['unstable-internals'] }
+mixeff-rs = { path = 'upstream/mixeff-rs', default-features = false, features = ['unstable-internals', 'scoped-parallel'] }
 
 [profile.release]
 lto = true

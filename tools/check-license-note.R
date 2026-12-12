@@ -68,8 +68,11 @@ vendor_crates <- function() {
     )
   })
   crates <- Filter(function(x) !is.na(x$name) && nzchar(x$name), crates)
+  # Cargo names and versions are ASCII. Use byte order so hyphens and
+  # underscores sort identically on every build host.
   crates <- crates[order(vapply(crates, function(x) x$name, character(1)),
-                         vapply(crates, function(x) x$version, character(1)))]
+                         vapply(crates, function(x) x$version, character(1)),
+                         method = "radix")]
   crates
 }
 

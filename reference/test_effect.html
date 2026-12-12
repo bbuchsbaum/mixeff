@@ -66,6 +66,7 @@ returns the corresponding fixed-effect inference rows.</p>
 <span>    <span class="st">"cluster_bootstrap"</span>, <span class="st">"asymptotic"</span>, <span class="st">"boundary_lrt"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  bootstrap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  boundary_policy <span class="op">=</span> <span class="st">"default"</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -77,6 +78,7 @@ returns the corresponding fixed-effect inference rows.</p>
 <span>    <span class="st">"cluster_bootstrap"</span>, <span class="st">"asymptotic"</span>, <span class="st">"boundary_lrt"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  bootstrap <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  boundary_policy <span class="op">=</span> <span class="st">"default"</span>,</span>
 <span>  <span class="va">...</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -107,6 +109,12 @@ methods.</p></dd>
 Required for crossed or multi-grouping-factor models. In schema 1.0.0,
 cluster resampling is an estimator-distribution target and term-level
 p-values return <code>not_assessed</code> with a stable reason code.</p></dd>
+
+
+<dt id="arg-boundary-policy">boundary_policy<a class="anchor" aria-label="anchor" href="#arg-boundary-policy"></a></dt>
+<dd><p><code>"default"</code> preserves existing inference. <code>"active_set"</code>
+explicitly requests conditional inference with <code>method = "satterthwaite"</code>
+or <code>"kenward_roger"</code>. See <a href="boundary_policy.html">boundary_policy</a> for support and interpretation.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

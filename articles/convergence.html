@@ -122,10 +122,11 @@ are present, but convergence has not been established.
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> also records this status in a <code>Notes:</code>
 line.</li>
 </ul>
-<p>Optimization is silent and runs within one native call under bounded
-evaluation budgets; the <code><a href="../reference/lmm.html">lmm()</a></code>/<code><a href="../reference/glmm.html">glmm()</a></code> help
-pages and <code><a href="../reference/mm_control.html">?mm_control</a></code> document the budgets and how to cap
-them.</p>
+<p>Optimization runs within a native call under bounded evaluation
+budgets. For GLMMs, <code>mm_control(verbose = 1)</code> prints the
+optimizer phase and evaluation count. The
+<code><a href="../reference/lmm.html">lmm()</a></code>/<code><a href="../reference/glmm.html">glmm()</a></code> help pages and
+<code><a href="../reference/mm_control.html">?mm_control</a></code> explain the budgets.</p>
 <p><code><a href="../reference/optimizer_certificate.html">optimizer_certificate()</a></code> reports the optimizer, stopping
 condition, and checks used to assign the convergence status:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -165,13 +166,33 @@ different method and lower reliability. Inspect
 <code>"mm_reliability"</code>, and <code>"mm_notes"</code> for the
 actual route and its scope. A successful inference calculation does not
 rewrite the fit-time certificate.</p>
-<p>Raw gradient norms depend on parameter coordinates and are not
-measures of coefficient precision. Curvature-scaled stationarity
-evidence, when available, is recorded separately in
-<code>optimizer_certificate(gfit)$raw$stationarity_decrement</code>.
-Read both with their stated tolerances; a small scaled quantity does not
-change the qualification recorded in an approximate raw-gradient
-certificate.</p>
+<p>The certificate distinguishes three gradient scales. The largest
+absolute gradient over free parameters,
+<code>raw$free_gradient_norm</code>, is compared with the raw KKT
+tolerance in <code>raw$checks</code>. A violation qualifies derivative
+certification even when a curvature-scaled check is small. The field
+<code>raw$evidence$gradient$scaled_gradient_norm</code> divides the raw
+norm by <code>max(1, abs(objective))</code>; it does
+<strong>not</strong> scale by the Hessian. Curvature-scaled evidence,
+when available, lives separately in
+<code>raw$stationarity_decrement</code>, with its own method, scope, and
+tolerance.</p>
+<p>A raw-gradient warning is not an estimate of coefficient error. A
+large-data fit can agree closely with a tighter restart in coefficients
+and likelihood while retaining an approximate certificate. Compare those
+quantities using a refit or <code><a href="../reference/verify_convergence.html">verify_convergence()</a></code>, and
+inspect the inference method’s reliability. A small curvature-scaled
+result does not clear the raw-gradient qualification.</p>
+<p>The bundled R engine includes <code>"cobyla"</code>,
+<code>"pattern_search"</code>, and <code>"trust_bq"</code>.
+<code>"auto"</code> selects a backend for the model. For compatibility
+with lme4 scripts, <code>mm_control(optimizer = "bobyqa")</code> signals
+a substitution message and uses <code>"auto"</code>.
+<code><a href="../reference/optimizer_certificate.html">optimizer_certificate()</a></code> shows the optimizer that ran.
+<code>"trust_bq"</code> supports joint-Laplace GLMMs.
+<code><a href="../reference/mm_allfit.html">mm_allfit()</a></code> requires the actual optimizer for each
+comparison and records unavailable NLopt or PRIMA backends as failed
+attempts.</p>
 </div>
 <div class="section level2">
 <h2 id="boundary-and-reduced-rank-fits">Boundary and reduced-rank fits<a class="anchor" aria-label="anchor" href="#boundary-and-reduced-rank-fits"></a>
@@ -221,10 +242,10 @@ requested model with the effective specification and fitted result.</p>
 <span><span class="co">#&gt; [1] TRUE</span></span>
 <span><span class="fu"><a href="../reference/diagnostics.html">diagnostics</a></span><span class="op">(</span><span class="va">sfit</span><span class="op">)</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"severity"</span>, <span class="st">"stage"</span>, <span class="st">"message"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                 code severity         stage</span></span>
-<span><span class="co">#&gt; 1 optimizer_recovery     info certification</span></span>
+<span><span class="co">#&gt; 1 boundary_parameter     info certification</span></span>
 <span><span class="co">#&gt; 2 covariance_reduced     info certification</span></span>
 <span><span class="co">#&gt;                                                                            message</span></span>
-<span><span class="co">#&gt; 1            optimizer recovered after covariance KKT-guided restart (2x2 block 0)</span></span>
+<span><span class="co">#&gt; 1           standard deviation for days in (1 + days | subj) is on its lower bound</span></span>
 <span><span class="co">#&gt; 2 fitted covariance for (1 + days | subj) has effective rank 1 of requested rank 2</span></span>
 <span><span class="fu"><a href="../reference/changes.html">changes</a></span><span class="op">(</span><span class="va">sfit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Model changes:</span></span>
@@ -241,7 +262,7 @@ object is printed.</p>
 <span><span class="co">#&gt; Linear mixed model fit by REML</span></span>
 <span><span class="co">#&gt; Formula: rt ~ days + (1 + days | subj)</span></span>
 <span><span class="co">#&gt; Fit status: converged_reduced_rank</span></span>
-<span><span class="co">#&gt; Optimizer: trust_bq; iterations: 30; objective: 1647.7</span></span>
+<span><span class="co">#&gt; Optimizer: trust_bq; iterations: 20; objective: 1647.7</span></span>
 <span><span class="co">#&gt; nobs: 180, sigma: 20.065, logLik: -823.849</span></span>
 <span><span class="co">#&gt; Fixed effects:</span></span>
 <span><span class="co">#&gt; (Intercept)        days </span></span>
@@ -271,10 +292,10 @@ of Λ. This is the parameterization Bates et al. (2015) describe for
 the mapping for the singular fit:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/parameterization.html">parameterization</a></span><span class="op">(</span><span class="va">sfit</span><span class="op">)</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"theta_name"</span>, <span class="st">"theta_value"</span>, <span class="st">"lambda_value"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;                     theta_name  theta_value lambda_value</span></span>
-<span><span class="co">#&gt; 1 theta[0:intercept,intercept] 1.180242e+00 1.180242e+00</span></span>
-<span><span class="co">#&gt; 2      theta[0:days,intercept] 1.605414e-01 1.605414e-01</span></span>
-<span><span class="co">#&gt; 3           theta[0:days,days] 1.678443e-08 1.678443e-08</span></span></code></pre></div>
+<span><span class="co">#&gt;                     theta_name theta_value lambda_value</span></span>
+<span><span class="co">#&gt; 1 theta[0:intercept,intercept]   1.1802433    1.1802433</span></span>
+<span><span class="co">#&gt; 2      theta[0:days,intercept]   0.1605415    0.1605415</span></span>
+<span><span class="co">#&gt; 3           theta[0:days,days]   0.0000000    0.0000000</span></span></code></pre></div>
 <p>The <em>diagonal</em> entry for the <code>days</code> slope is pinned
 at numerical zero — that is the boundary event behind the
 <code>converged_reduced_rank</code> status.</p>
@@ -397,9 +418,55 @@ GLMM fitting routines select their own optimizers).</p>
 <span><span class="co">#&gt;  restart_from_optimum  trust_bq JOINT_LAPLACE:FTOL_REACHED         179.457</span></span>
 <span><span class="co">#&gt;      jitter_restart_1  trust_bq JOINT_LAPLACE:FTOL_REACHED         179.457</span></span>
 <span><span class="co">#&gt;  objective_delta theta_delta  beta_delta agrees</span></span>
-<span><span class="co">#&gt;      2.84217e-14 3.70270e-12 1.83527e-11   TRUE</span></span>
-<span><span class="co">#&gt;      5.68434e-14 4.26725e-12 2.10366e-11   TRUE</span></span>
+<span><span class="co">#&gt;      2.73425e-09 1.19303e-05 1.82997e-06   TRUE</span></span>
+<span><span class="co">#&gt;      1.42109e-13 1.52152e-10 7.52658e-10   TRUE</span></span>
 <span><span class="co">#&gt; Tolerances: objective 1e-04; theta 0.001; beta 0.001</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="controlling-a-long-initialization">Controlling a long initialization<a class="anchor" aria-label="anchor" href="#controlling-a-long-initialization"></a>
+</h3>
+<p>A joint-Laplace fit first runs a profiled-PIRLS initializer, then
+optimizes beta and theta jointly. By default, <code>max_feval</code>
+applies to both stages. Supply <code>initializer_max_feval</code> when
+the joint stage needs a larger budget than the initializer. This example
+allows 50 initializer evaluations and 5,000 joint evaluations, and
+prints phase progress:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bounded</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glmm.html">glmm</a></span><span class="op">(</span></span>
+<span>  <span class="va">y</span> <span class="op">~</span> <span class="va">x</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">g</span><span class="op">)</span>, <span class="va">trial</span>, family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  control <span class="op">=</span> <span class="fu"><a href="../reference/mm_control.html">mm_control</a></span><span class="op">(</span>verbose <span class="op">=</span> <span class="fl">1</span>, initializer_max_feval <span class="op">=</span> <span class="fl">50</span>,</span>
+<span>                       max_feval <span class="op">=</span> <span class="fl">5000</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; mixeff: joint-Laplace initializer, evaluation 1 / 50</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 0 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 1 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 26 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 51 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 76 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 101 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 126 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 151 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 176 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 201 / 5000</span></span>
+<span><span class="co">#&gt; mixeff: joint GLMM optimizer, evaluation 226 / 5000</span></span>
+<span><span class="va">bounded</span><span class="op">$</span><span class="va">fit</span><span class="op">$</span><span class="va">optimizer</span><span class="op">$</span><span class="va">initializer</span></span>
+<span><span class="co">#&gt; $function_evaluations</span></span>
+<span><span class="co">#&gt; [1] 20</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $max_function_evaluations</span></span>
+<span><span class="co">#&gt; [1] 50</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; $return_value</span></span>
+<span><span class="co">#&gt; [1] "FTOL_REACHED"</span></span></code></pre></div>
+<p>An initializer can stop at its cap and still supply a usable joint
+start; its recorded stop code distinguishes that from convergence.
+Inspect the final fit certificate as usual. Counts describe outer
+optimizer evaluations, not inner PIRLS iterations or later
+certification. They are not wall-time limits, and output may pause
+during an expensive evaluation. <code>verbose = 0</code> keeps the
+pre-fit notices without progress output; <code>verbose = -1</code>
+suppresses both. <code>start</code> remains a theta-only warm start and
+does not bypass initialization.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="glmm-estimator-substitution">GLMM estimator substitution<a class="anchor" aria-label="anchor" href="#glmm-estimator-substitution"></a>
@@ -428,7 +495,7 @@ status.</li>
 estimator that produced the returned estimates.</li>
 </ul>
 <p>When no substitution occurred, the record is absent:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/optimizer_certificate.html">optimizer_certificate</a></span><span class="op">(</span><span class="va">gfit</span><span class="op">)</span><span class="op">$</span><span class="va">raw</span><span class="op">$</span><span class="va">estimator_substitution</span></span>
 <span><span class="co">#&gt; NULL</span></span></code></pre></div>
 <p>For example, in a reproduction of a published <code>glmer()</code>

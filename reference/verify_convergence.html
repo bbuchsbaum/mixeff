@@ -88,7 +88,7 @@ by the Rust contract — R only formats them.</p>
 <span>  jitter_scale <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  consensus <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  max_feval <span class="op">=</span> <span class="fl">500L</span>,</span>
-<span>  objective_tolerance <span class="op">=</span> <span class="fl">1e-05</span>,</span>
+<span>  objective_tolerance <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  theta_tolerance <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  beta_tolerance <span class="op">=</span> <span class="fl">1e-04</span></span>
 <span><span class="op">)</span></span>
@@ -101,7 +101,7 @@ by the Rust contract — R only formats them.</p>
 <span>  jitter_starts <span class="op">=</span> <span class="fl">1L</span>,</span>
 <span>  jitter_scale <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  consensus <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  max_feval <span class="op">=</span> <span class="fl">1000L</span>,</span>
+<span>  max_feval <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  objective_tolerance <span class="op">=</span> <span class="fl">1e-04</span>,</span>
 <span>  theta_tolerance <span class="op">=</span> <span class="fl">0.001</span>,</span>
 <span>  beta_tolerance <span class="op">=</span> <span class="fl">0.001</span></span>
@@ -146,13 +146,19 @@ read the per-run diagnostics.</p></dd>
 
 <dt id="arg-max-feval">max_feval<a class="anchor" aria-label="anchor" href="#arg-max-feval"></a></dt>
 <dd><p>Positive integer cap on objective evaluations per
-verification run.</p></dd>
+verification run. For GLMMs, <code>NULL</code> uses the fitted optimizer's
+recorded cap, then the original fit control or 1000 if unavailable.</p></dd>
 
 
-<dt id="arg-objective-tolerance-theta-tolerance-beta-tolerance">objective_tolerance, theta_tolerance, beta_tolerance<a class="anchor" aria-label="anchor" href="#arg-objective-tolerance-theta-tolerance-beta-tolerance"></a></dt>
-<dd><p>Positive
-agreement tolerances on the objective value, the covariance parameters,
-and the fixed effects.</p></dd>
+<dt id="arg-objective-tolerance">objective_tolerance<a class="anchor" aria-label="anchor" href="#arg-objective-tolerance"></a></dt>
+<dd><p>Positive absolute tolerance on the objective.
+The LMM default (<code>NULL</code>) uses the larger of <code>1e-5</code> and <code>1e-9</code> times
+the absolute reference objective. The GLMM default is <code>1e-4</code>.</p></dd>
+
+
+<dt id="arg-theta-tolerance-beta-tolerance">theta_tolerance, beta_tolerance<a class="anchor" aria-label="anchor" href="#arg-theta-tolerance-beta-tolerance"></a></dt>
+<dd><p>Positive agreement tolerances on
+the covariance parameters and fixed effects.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -173,6 +179,9 @@ optimizer, return code, objective/theta/beta deltas, agreement)</p></dd>
 
 <dt><code>tolerances</code></dt>
 <dd><p>the agreement tolerances that were applied</p></dd>
+
+<dt><code>max_feval</code></dt>
+<dd><p>the objective-evaluation cap for each verification run</p></dd>
 
 <dt><code>raw</code></dt>
 <dd><p>the parsed engine payload</p></dd>

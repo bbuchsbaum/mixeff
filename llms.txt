@@ -359,6 +359,8 @@ Contrasts, term tests, degrees of freedom, intervals, and bootstrap.
   : Contrast fixed effects
 - [`test_effect()`](https://bbuchsbaum.github.io/mixeff/reference/test_effect.md)
   : Test a fixed-effect term
+- [`boundary_policy`](https://bbuchsbaum.github.io/mixeff/reference/boundary_policy.md)
+  : Conditional inference at a variance boundary
 - [`test_random_effect()`](https://bbuchsbaum.github.io/mixeff/reference/test_random_effect.md)
   : Test a random-effect variance component
 - [`anova(`*`<mm_lmm>`*`)`](https://bbuchsbaum.github.io/mixeff/reference/anova.mm_lmm.md)

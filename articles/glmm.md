@@ -121,7 +121,7 @@ glmm_fit
 #> Family/link: binomial/logit
 #> Method: joint_laplace (nAGQ = 1)
 #> Fit status: converged_interior
-#> Optimizer: trust_bq; iterations: 419; objective: 184.053
+#> Optimizer: trust_bq; iterations: 431; objective: 184.053
 #> nobs: 56, dispersion: 1, logLik: -92.0263
 #> Fixed effects:
 #> (Intercept)     period2     period3     period4 

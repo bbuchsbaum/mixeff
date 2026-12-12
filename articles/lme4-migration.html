@@ -882,7 +882,10 @@ typed <code>mm_rows_dropped</code> message and recorded in
 <tr class="odd">
 <td>Satterthwaite df at a boundary</td>
 <td>lmerTest computes df</td>
-<td>refused with a reason; use bootstrap</td>
+<td>default refuses with a reason; explicit
+<code>boundary_policy = "active_set"</code> allows conditional inference
+for supported independent zero variances, graded low reliability;
+bootstrap remains available</td>
 </tr>
 <tr class="even">
 <td>Prediction SE for an unseen grouping level</td>

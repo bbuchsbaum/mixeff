@@ -1,27 +1,25 @@
 # Contrast fixed effects
 
-Note: this is not
-[`emmeans::contrast`](https://rvlenth.github.io/emmeans/reference/contrast.html).
-`contrast()` is mixeff's fixed-effect contrast front door. R validates
-the contrast matrix shape, then asks Rust to evaluate estimability,
-method prerequisites, standard errors, degrees of freedom, statistics,
-p-values, reliability, and unavailable reasons.
+For a mixeff fit, `contrast()` validates the contrast matrix and asks
+Rust to evaluate the hypothesis. Calls on `emmGrid` and `emm_list`
+objects are forwarded to
+[`emmeans::contrast()`](https://rvlenth.github.io/emmeans/reference/contrast.html),
+with the supplied arguments.
 
 ## Usage
 
 ``` r
 # S3 method for class 'mm_glmm'
-contrast(fit, L, rhs = 0, method = c("asymptotic", "wald"), ...)
-
 contrast(
   fit,
   L,
   rhs = 0,
-  method = c("auto", "satterthwaite", "kenward_roger", "bootstrap", "asymptotic",
-    "boundary_lrt", "none"),
-  bootstrap = NULL,
-  ...
+  method = c("asymptotic", "wald"),
+  ...,
+  boundary_policy = "default"
 )
+
+contrast(fit, ...)
 
 # S3 method for class 'mm_lmm'
 contrast(
@@ -31,6 +29,7 @@ contrast(
   method = c("auto", "satterthwaite", "kenward_roger", "bootstrap", "asymptotic",
     "boundary_lrt", "none"),
   bootstrap = NULL,
+  boundary_policy = "default",
   ...
 )
 ```
@@ -39,7 +38,7 @@ contrast(
 
 - fit:
 
-  A fitted `mm_lmm`.
+  A fitted `mm_lmm` or `mm_glmm`, or an emmeans grid or list.
 
 - L:
 
@@ -55,7 +54,15 @@ contrast(
 
 - ...:
 
-  Reserved for future methods.
+  Arguments passed to the selected method.
+
+- boundary_policy:
+
+  `"default"` preserves existing inference. `"active_set"` explicitly
+  requests conditional inference with `method = "satterthwaite"` or
+  `"kenward_roger"`. See
+  [boundary_policy](https://bbuchsbaum.github.io/mixeff/reference/boundary_policy.md)
+  for support and interpretation.
 
 - bootstrap:
 
@@ -66,7 +73,9 @@ contrast(
 ## Value
 
 An `mm_contrast` object with a data-frame `table`. The `estimate` column
-is the tested difference, `L beta_hat - rhs`.
+is the tested difference, `L beta_hat - rhs`. For emmeans objects,
+returns the result of
+[`emmeans::contrast()`](https://rvlenth.github.io/emmeans/reference/contrast.html).
 
 ## Details
 

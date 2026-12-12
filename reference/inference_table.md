@@ -9,17 +9,18 @@ artifact field fall back to an unavailable table.
 ## Usage
 
 ``` r
-inference_table(fit, ...)
+inference_table(fit, ..., boundary_policy = "default")
 
 # S3 method for class 'mm_lmm'
 inference_table(
   fit,
   method = c("auto", "satterthwaite", "kenward_roger", "asymptotic", "none"),
-  ...
+  ...,
+  boundary_policy = "default"
 )
 
 # S3 method for class 'mm_glmm'
-inference_table(fit, method = "auto", ...)
+inference_table(fit, method = "auto", ..., boundary_policy = "default")
 ```
 
 ## Arguments
@@ -31,6 +32,14 @@ inference_table(fit, method = "auto", ...)
 - ...:
 
   Reserved for future methods.
+
+- boundary_policy:
+
+  `"default"` preserves existing inference. `"active_set"` explicitly
+  requests conditional inference with `method = "satterthwaite"` or
+  `"kenward_roger"`. See
+  [boundary_policy](https://bbuchsbaum.github.io/mixeff/reference/boundary_policy.md)
+  for support and interpretation.
 
 - method:
 

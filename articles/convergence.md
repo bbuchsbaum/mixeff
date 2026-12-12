@@ -50,12 +50,13 @@ Three statuses distinguish the main outcomes:
   [`summary()`](https://rdrr.io/r/base/summary.html) also records this
   status in a `Notes:` line.
 
-Optimization is silent and runs within one native call under bounded
-evaluation budgets; the
+Optimization runs within a native call under bounded evaluation budgets.
+For GLMMs, `mm_control(verbose = 1)` prints the optimizer phase and
+evaluation count. The
 [`lmm()`](https://bbuchsbaum.github.io/mixeff/reference/lmm.md)/[`glmm()`](https://bbuchsbaum.github.io/mixeff/reference/glmm.md)
 help pages and
 [`?mm_control`](https://bbuchsbaum.github.io/mixeff/reference/mm_control.md)
-document the budgets and how to cap them.
+explain the budgets.
 
 [`optimizer_certificate()`](https://bbuchsbaum.github.io/mixeff/reference/optimizer_certificate.md)
 reports the optimizer, stopping condition, and checks used to assign the
@@ -101,12 +102,32 @@ different method and lower reliability. Inspect
 `"mm_notes"` for the actual route and its scope. A successful inference
 calculation does not rewrite the fit-time certificate.
 
-Raw gradient norms depend on parameter coordinates and are not measures
-of coefficient precision. Curvature-scaled stationarity evidence, when
-available, is recorded separately in
-`optimizer_certificate(gfit)$raw$stationarity_decrement`. Read both with
-their stated tolerances; a small scaled quantity does not change the
-qualification recorded in an approximate raw-gradient certificate.
+The certificate distinguishes three gradient scales. The largest
+absolute gradient over free parameters, `raw$free_gradient_norm`, is
+compared with the raw KKT tolerance in `raw$checks`. A violation
+qualifies derivative certification even when a curvature-scaled check is
+small. The field `raw$evidence$gradient$scaled_gradient_norm` divides
+the raw norm by `max(1, abs(objective))`; it does **not** scale by the
+Hessian. Curvature-scaled evidence, when available, lives separately in
+`raw$stationarity_decrement`, with its own method, scope, and tolerance.
+
+A raw-gradient warning is not an estimate of coefficient error. A
+large-data fit can agree closely with a tighter restart in coefficients
+and likelihood while retaining an approximate certificate. Compare those
+quantities using a refit or
+[`verify_convergence()`](https://bbuchsbaum.github.io/mixeff/reference/verify_convergence.md),
+and inspect the inference method’s reliability. A small curvature-scaled
+result does not clear the raw-gradient qualification.
+
+The bundled R engine includes `"cobyla"`, `"pattern_search"`, and
+`"trust_bq"`. `"auto"` selects a backend for the model. For
+compatibility with lme4 scripts, `mm_control(optimizer = "bobyqa")`
+signals a substitution message and uses `"auto"`.
+[`optimizer_certificate()`](https://bbuchsbaum.github.io/mixeff/reference/optimizer_certificate.md)
+shows the optimizer that ran. `"trust_bq"` supports joint-Laplace GLMMs.
+[`mm_allfit()`](https://bbuchsbaum.github.io/mixeff/reference/mm_allfit.md)
+requires the actual optimizer for each comparison and records
+unavailable NLopt or PRIMA backends as failed attempts.
 
 ## Boundary and reduced-rank fits
 
@@ -167,10 +188,10 @@ is_singular(sfit)
 #> [1] TRUE
 diagnostics(sfit)$table[, c("code", "severity", "stage", "message")]
 #>                 code severity         stage
-#> 1 optimizer_recovery     info certification
+#> 1 boundary_parameter     info certification
 #> 2 covariance_reduced     info certification
 #>                                                                            message
-#> 1            optimizer recovered after covariance KKT-guided restart (2x2 block 0)
+#> 1           standard deviation for days in (1 + days | subj) is on its lower bound
 #> 2 fitted covariance for (1 + days | subj) has effective rank 1 of requested rank 2
 changes(sfit)
 #> Model changes:
@@ -190,7 +211,7 @@ print(sfit)
 #> Linear mixed model fit by REML
 #> Formula: rt ~ days + (1 + days | subj)
 #> Fit status: converged_reduced_rank
-#> Optimizer: trust_bq; iterations: 30; objective: 1647.7
+#> Optimizer: trust_bq; iterations: 20; objective: 1647.7
 #> nobs: 180, sigma: 20.065, logLik: -823.849
 #> Fixed effects:
 #> (Intercept)        days 
@@ -222,10 +243,10 @@ shows the mapping for the singular fit:
 ``` r
 
 parameterization(sfit)$table[, c("theta_name", "theta_value", "lambda_value")]
-#>                     theta_name  theta_value lambda_value
-#> 1 theta[0:intercept,intercept] 1.180242e+00 1.180242e+00
-#> 2      theta[0:days,intercept] 1.605414e-01 1.605414e-01
-#> 3           theta[0:days,days] 1.678443e-08 1.678443e-08
+#>                     theta_name theta_value lambda_value
+#> 1 theta[0:intercept,intercept]   1.1802433    1.1802433
+#> 2      theta[0:days,intercept]   0.1605415    0.1605415
+#> 3           theta[0:days,days]   0.0000000    0.0000000
 ```
 
 The *diagonal* entry for the `days` slope is pinned at numerical zero —
@@ -363,10 +384,57 @@ gv
 #>  restart_from_optimum  trust_bq JOINT_LAPLACE:FTOL_REACHED         179.457
 #>      jitter_restart_1  trust_bq JOINT_LAPLACE:FTOL_REACHED         179.457
 #>  objective_delta theta_delta  beta_delta agrees
-#>      2.84217e-14 3.70270e-12 1.83527e-11   TRUE
-#>      5.68434e-14 4.26725e-12 2.10366e-11   TRUE
+#>      2.73425e-09 1.19303e-05 1.82997e-06   TRUE
+#>      1.42109e-13 1.52152e-10 7.52658e-10   TRUE
 #> Tolerances: objective 1e-04; theta 0.001; beta 0.001
 ```
+
+### Controlling a long initialization
+
+A joint-Laplace fit first runs a profiled-PIRLS initializer, then
+optimizes beta and theta jointly. By default, `max_feval` applies to
+both stages. Supply `initializer_max_feval` when the joint stage needs a
+larger budget than the initializer. This example allows 50 initializer
+evaluations and 5,000 joint evaluations, and prints phase progress:
+
+``` r
+
+bounded <- glmm(
+  y ~ x + (1 | g), trial, family = binomial(),
+  control = mm_control(verbose = 1, initializer_max_feval = 50,
+                       max_feval = 5000)
+)
+#> mixeff: joint-Laplace initializer, evaluation 1 / 50
+#> mixeff: joint GLMM optimizer, evaluation 0 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 1 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 26 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 51 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 76 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 101 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 126 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 151 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 176 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 201 / 5000
+#> mixeff: joint GLMM optimizer, evaluation 226 / 5000
+bounded$fit$optimizer$initializer
+#> $function_evaluations
+#> [1] 20
+#> 
+#> $max_function_evaluations
+#> [1] 50
+#> 
+#> $return_value
+#> [1] "FTOL_REACHED"
+```
+
+An initializer can stop at its cap and still supply a usable joint
+start; its recorded stop code distinguishes that from convergence.
+Inspect the final fit certificate as usual. Counts describe outer
+optimizer evaluations, not inner PIRLS iterations or later
+certification. They are not wall-time limits, and output may pause
+during an expensive evaluation. `verbose = 0` keeps the pre-fit notices
+without progress output; `verbose = -1` suppresses both. `start` remains
+a theta-only warm start and does not bypass initialization.
 
 ## GLMM estimator substitution
 

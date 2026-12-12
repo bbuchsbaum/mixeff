@@ -25,7 +25,7 @@ verify_convergence(
   jitter_scale = 1e-04,
   consensus = FALSE,
   max_feval = 500L,
-  objective_tolerance = 1e-05,
+  objective_tolerance = NULL,
   theta_tolerance = 0.001,
   beta_tolerance = 1e-04
 )
@@ -38,7 +38,7 @@ verify_convergence(
   jitter_starts = 1L,
   jitter_scale = 1e-04,
   consensus = FALSE,
-  max_feval = 1000L,
+  max_feval = NULL,
   objective_tolerance = 1e-04,
   theta_tolerance = 0.001,
   beta_tolerance = 0.001
@@ -85,11 +85,19 @@ verify_convergence(
 - max_feval:
 
   Positive integer cap on objective evaluations per verification run.
+  For GLMMs, `NULL` uses the fitted optimizer's recorded cap, then the
+  original fit control or 1000 if unavailable.
 
-- objective_tolerance, theta_tolerance, beta_tolerance:
+- objective_tolerance:
 
-  Positive agreement tolerances on the objective value, the covariance
-  parameters, and the fixed effects.
+  Positive absolute tolerance on the objective. The LMM default (`NULL`)
+  uses the larger of `1e-5` and `1e-9` times the absolute reference
+  objective. The GLMM default is `1e-4`.
+
+- theta_tolerance, beta_tolerance:
+
+  Positive agreement tolerances on the covariance parameters and fixed
+  effects.
 
 ## Value
 
@@ -116,6 +124,10 @@ An object of class `mm_convergence_verification` carrying:
 - `tolerances`:
 
   the agreement tolerances that were applied
+
+- `max_feval`:
+
+  the objective-evaluation cap for each verification run
 
 - `raw`:
 

@@ -79,7 +79,9 @@ also quiet it).</p>
 <span>  optCtrl <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  disp_method <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  disp_dof_correction <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  max_phi_iter <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  max_phi_iter <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  initializer_max_feval <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  threads <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -91,7 +93,9 @@ also quiet it).</p>
 <dd><p>Integer verbosity level. Use <code>-1</code> to suppress the automatic
 model explanation and the fit notices (the GLMM estimator notice, the
 <code>mm_rows_dropped</code> missing-value notice, grouping coercion and scaling
-advisories).</p></dd>
+advisories). Values greater than zero also print GLMM optimizer phases
+and evaluation counts to the console, throttled to about every 25
+evaluations or five seconds at an evaluation boundary.</p></dd>
 
 
 <dt id="arg-max-feval">max_feval<a class="anchor" aria-label="anchor" href="#arg-max-feval"></a></dt>
@@ -101,7 +105,8 @@ whose native joint optimizer otherwise runs to an engine-chosen budget.
 <code>NULL</code> (default) leaves the engine default in place. Joint-Laplace fitting
 first runs a profiled initializer; this control is shared by the initializer
 and joint optimizer, not a total wall-time or whole-fit evaluation cap.
-Increasing it can therefore lengthen initialization as well as joint fitting.</p></dd>
+Increasing it can therefore lengthen initialization as well as joint fitting,
+unless <code>initializer_max_feval</code> supplies a separate initializer budget.</p></dd>
 
 
 <dt id="arg-optimizer">optimizer<a class="anchor" aria-label="anchor" href="#arg-optimizer"></a></dt>
@@ -109,9 +114,11 @@ Increasing it can therefore lengthen initialization as well as joint fitting.</p
 choice. One of <code>"auto"</code> (default behavior), <code>"bobyqa"</code>, <code>"newuoa"</code>,
 <code>"cobyla"</code>, <code>"pattern_search"</code>, <code>"trust_bq"</code>, or the PRIMA variants
 (<code>"prima_bobyqa"</code>, <code>"prima_cobyla"</code>, <code>"prima_lincoa"</code>, <code>"prima_newuoa"</code>).
-An unsupported or not-compiled choice raises a typed error rather than
-silently falling back. The bundled R build excludes NLopt and PRIMA, so
-their named optimizers (including <code>"bobyqa"</code>) are unavailable in that build.
+Unknown or not-compiled choices raise an <code>mm_arg_error</code> immediately in
+<code>mm_control()</code>. For lme4 compatibility, <code>"bobyqa"</code> selects <code>"auto"</code>
+with an <code>mm_optimizer_substitution_notice</code> message. The bundled R build
+excludes NLopt and PRIMA. Explicit backend names such as <code>"nlopt_bobyqa"</code>
+and <code>"prima_bobyqa"</code> require their respective backends.
 <code>NULL</code>/<code>"auto"</code> keep automatic selection.</p></dd>
 
 
@@ -168,6 +175,26 @@ dispersion (binomial, Poisson, negative binomial) and for <code><a href="lmm.htm
 settings have no effect: they are kept on the control, and the fit
 announces that they were ignored with an <code>mm_control_ignored_notice</code>
 message (silenced by <code>verbose = -1</code>). lme4 ignores them silently.</p></dd>
+
+
+<dt id="arg-initializer-max-feval">initializer_max_feval<a class="anchor" aria-label="anchor" href="#arg-initializer-max-feval"></a></dt>
+<dd><p>Optional positive integer giving a joint-Laplace
+GLMM's profiled initializer its own objective-evaluation budget. <code>max_feval</code>
+then controls only the joint optimizer. <code>NULL</code> preserves the shared-budget
+behavior. Neither budget caps wall time, inner PIRLS iterations, or later
+certification. Refused for LMMs and profiled-only GLMMs. Inspect
+<code>fit$fit$optimizer$initializer</code> for the initializer's count and stop code.</p></dd>
+
+
+<dt id="arg-threads">threads<a class="anchor" aria-label="anchor" href="#arg-threads"></a></dt>
+<dd><p>Maximum number of threads for large dense matrix operations
+during a fit. A positive whole number overrides the session option
+<code>options(mixeff.threads = 4L)</code>. The default, <code>NULL</code>, uses the option
+when the control is created, or one thread if it is unset. Use
+<code>mm_control(threads = 1L)</code> for sequential fitting. The resolved budget
+is stored in <code>fit$control$threads</code>. Small operations can run serially.
+<code><a href="bootstrap_control.html">bootstrap_control()</a></code> separately controls parallel replicate refits.
+Each replicate uses sequential matrix operations.</p></dd>
 
 </dl></div>
     <div class="section level2">

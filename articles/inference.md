@@ -74,14 +74,18 @@ inference_table(fit)
 #>            NA             NA  39.106539              z 0.000000e+00
 #>            NA             NA -10.727955              z 7.524248e-27
 #>            NA             NA  -3.429835              z 6.039485e-04
-#>             method    status reliability         reliability_reason reason
-#>  asymptotic_wald_z available         low asymptotic_wald_z_fallback   <NA>
-#>  asymptotic_wald_z available         low asymptotic_wald_z_fallback   <NA>
-#>  asymptotic_wald_z available         low asymptotic_wald_z_fallback   <NA>
-#>  reason_code reason_detail estimability details        notes
-#>         <NA>          <NA> fixed_co....         asymptot....
-#>         <NA>          <NA> fixed_co....         asymptot....
-#>         <NA>          <NA> fixed_co....         asymptot....
+#>             method    status reliability         reliability_reason
+#>  asymptotic_wald_z available         low asymptotic_wald_z_fallback
+#>  asymptotic_wald_z available         low asymptotic_wald_z_fallback
+#>  asymptotic_wald_z available         low asymptotic_wald_z_fallback
+#>  boundary_policy conditioning_applied fixed_components fixed_theta_indices
+#>          default                FALSE                                     
+#>          default                FALSE                                     
+#>          default                FALSE                                     
+#>  reason reason_code reason_detail estimability details        notes
+#>    <NA>        <NA>          <NA> fixed_co....         asymptot....
+#>    <NA>        <NA>          <NA> fixed_co....         asymptot....
+#>    <NA>        <NA>          <NA> fixed_co....         asymptot....
 ```
 
 ## Contrasts
@@ -103,8 +107,10 @@ contrast(fit, L, method = "satterthwaite")
 #>  0.006440574 satterthwaite    satterthwaite available    moderate
 #>                             reliability_reason estimability reason reason_code
 #>  satterthwaite_finite_difference_approximation fixed_co....   <NA>        <NA>
-#>  reason_detail      details        notes
-#>           <NA> list(fam.... Satterth....
+#>  reason_detail boundary_policy conditioning_applied fixed_components
+#>           <NA>         default                FALSE                 
+#>  fixed_theta_indices      details        notes
+#>                      list(fam.... Satterth....
 ```
 
 ## Term tests
@@ -119,7 +125,7 @@ test_effect(fit, "treatment", method = "kenward_roger")
 #> Effect tests:
 #>       term den_df statistic statistic_name     p_value        method    status
 #>  treatment     10 -3.429835              t 0.006440269 kenward_roger available
-#> Full audit columns available in `x$table` (9 hidden).
+#> Full audit columns available in `x$table` (13 hidden).
 ```
 
 Single-model [`anova()`](https://rdrr.io/r/stats/anova.html) gives the
@@ -286,14 +292,16 @@ defines their values.
 routes <- inference_options(sfit, "days", nsim = 200)
 routes
 #> Inference options (fit_status: converged_reduced_rank, REML: TRUE):
-#>             method      display_status
-#>  asymptotic_wald_z            runs now
-#>      satterthwaite refused on this fit
-#>      kenward_roger refused on this fit
-#>          bootstrap            runs now
-#>      bootstrap_lrt refused on this fit
-#>  cluster_bootstrap refused on this fit
-#>         profile_ci refused on this fit
+#>             method boundary_policy                          display_status
+#>  asymptotic_wald_z         default                                runs now
+#>      satterthwaite         default                     refused on this fit
+#>      kenward_roger         default                     refused on this fit
+#>          bootstrap         default                                runs now
+#>      bootstrap_lrt         default                     refused on this fit
+#>  cluster_bootstrap         default                     refused on this fit
+#>         profile_ci         default                     refused on this fit
+#>      satterthwaite      active_set explicit opt-in; engine checks required
+#>      kenward_roger      active_set explicit opt-in; engine checks required
 #>                                                                 display_reason
 #>                                                     asymptotic wald z fallback
 #>                            variance-parameter derivative undefined at boundary
@@ -302,6 +310,8 @@ routes
 #>                                    requires an ML fit; refit with REML = FALSE
 #>  cluster resampling reports estimator distributions, not fixed-effect p-values
 #>                            profile intervals are not certified at the boundary
+#>         conditional on selected zero variances; low reliability if conditioned
+#>         conditional on selected zero variances; low reliability if conditioned
 #>                                                                                                                          what_to_do_next
 #>                                                                                                                             summary(fit)
 #>                                  Use asymptotic_wald_z or bootstrap; simplify the random-effects structure if the boundary is unintended
@@ -310,6 +320,8 @@ routes
 #>  Refit with lmm(..., REML = FALSE), then run test_effect(fit, term, method = 'bootstrap_lrt', bootstrap = bootstrap_control(nsim = 200))
 #>                                                                                 Use bootstrap or bootstrap_lrt for fixed-effect p-values
 #>                                  Use asymptotic_wald_z or bootstrap; simplify the random-effects structure if the boundary is unintended
+#>                                                         test_effect(fit, term, method = 'satterthwaite', boundary_policy = 'active_set')
+#>                                                         test_effect(fit, term, method = 'kenward_roger', boundary_policy = 'active_set')
 #>                    approx_cost current
 #>                      immediate    TRUE
 #>                      immediate   FALSE
@@ -318,6 +330,8 @@ routes
 #>  400 model refits (nsim = 200)   FALSE
 #>                              -   FALSE
 #>            slow profile refits   FALSE
+#>               numerical checks   FALSE
+#>               numerical checks   FALSE
 #> 
 #> Use `<obj>$table` for raw enum columns (`expected_status`, `expected_reliability_reason`) and notes.
 ```
@@ -365,6 +379,90 @@ samples.
 Availability and reliability are separate fields. A method may return a
 result with low reliability; an unavailable method returns a reason
 code. Check both fields when assembling a report.
+
+### Explicit conditional inference for independent zero variances
+
+`boundary_policy = "active_set"` requests Satterthwaite or Kenward–Roger
+inference conditional on the variance components that the engine
+certifies as zero. It supports unweighted REML LMMs with estimated
+residual sigma and independent scalar or diagonal random effects, such
+as `(1 + x || subject)`. The correlated singular model above is outside
+this support. ML and weighted boundary fits are also refused. The engine
+checks the optimizer stop, covariance scores, and restricted curvature
+before reporting a p-value.
+
+Here every group has the same centered response pattern, so the fitted
+random-intercept variance is zero. Conditional inference agrees with the
+intercept-only linear model, whose residual degrees of freedom are 39.
+
+``` r
+
+zero_data <- data.frame(
+  y = rep(c(-2, -1, 1, 2), 10),
+  group = factor(rep(seq_len(10), each = 4))
+)
+zero_fit <- lmm(y ~ 1 + (1 | group), zero_data,
+                control = mm_control(verbose = -1))
+conditional <- inference_table(zero_fit, method = "satterthwaite",
+                                boundary_policy = "active_set")
+conditional$table[, c("term", "df", "p_value", "boundary_policy",
+                       "conditioning_applied", "fixed_components", "reliability")]
+#>          term df p_value boundary_policy conditioning_applied fixed_components
+#> 1 (Intercept) 39       1      active_set                 TRUE     0:group[....
+#>   reliability
+#> 1         low
+summary(zero_fit, method = "kenward_roger", boundary_policy = "active_set")
+#> Linear mixed model fit by REML
+#> Formula: y ~ 1 + (1 | group)
+#> Fit status: converged_reduced_rank
+#> 
+#>  Groups   Name        Std.Dev.           
+#>  group    (Intercept) 0.0000   [boundary]
+#>  Residual             1.6013             
+#> [boundary]: variance component is at the boundary of the parameter space.
+#> 
+#> Fixed effects:
+#>             Estimate Std. Error df t value Pr(>|t|)        method
+#> (Intercept)        0  0.2531848 39       0        1 kenward_roger
+#> 
+#> Boundary policy: active_set; conditioning applied: yes
+#> Selected zero components: 0:group[(Intercept)]
+#> Conditional on the selected covariance structure; selection uncertainty is not included. Reliability: low.
+#> 
+#> Inference status:
+#>         term        method    status reliability          reliability_reason
+#>  (Intercept) kenward_roger available         low kenward_roger_approximation
+#> 
+#> Notes:
+#>   Kenward-Roger adjusted covariance and denominator df computed from response-space Sigma/G components
+#>   boundary_active_set; conditional on selected covariance structure; selection uncertainty not included
+```
+
+The same option applies to
+`contrast(fit, L, method = "satterthwaite", boundary_policy = "active_set")`
+and
+`test_effect(fit, "term", method = "kenward_roger", boundary_policy = "active_set")`,
+including joint tests of multi-coefficient terms. The fitted model is
+unchanged. On an interior fit, the ordinary requested method runs and
+`conditioning_applied` is `FALSE`.
+
+These results treat the selected zero variances as known. They exclude
+uncertainty from selecting that structure using the same data and are
+graded `low`. Agreement with a reduced model checks the calculation; it
+does not establish unconditional Type I error control. Inspect
+`conditioning_applied`, `fixed_components`, `status`, `reason`, and
+`notes` when reporting results. `fixed_theta_indices` retains the
+engine’s zero-based parameter indices. The complete engine result is
+available in each row’s `details$boundary`.
+
+The default policy and `method = "auto"` keep their existing behavior.
+Active-set inference requires an explicit finite-sample method;
+combining it with `"auto"`, `"asymptotic"`, or a bootstrap method is an
+error. Unsupported model structures and failed numerical checks return a
+refusal with no p-value, even if ordinary inference would have been
+available.
+[`inference_options()`](https://bbuchsbaum.github.io/mixeff/reference/inference_options.md)
+lists these opt-in routes as requiring engine checks.
 
 ## Parametric bootstrap tests
 
@@ -418,7 +516,7 @@ data.frame(
   mcse = round(run$mcse, 4)
 )
 #>   requested_replicates successful_replicates boundary_rate   mcse
-#> 1                   50                    50          0.48 0.0196
+#> 1                   50                    50          0.64 0.0196
 ```
 
 The boundary rate reports how often bootstrap refits ended on a
@@ -454,18 +552,18 @@ ci <- confint(
 ci
 #> Confidence intervals:
 #>         2.5 %   97.5 %
-#> days 7.589003 10.68777
+#> days 7.589001 10.68777
 #> method: bootstrap_full_model_distribution
 #> interval: percentile
 #> status: available
 #> 
 #> Bootstrap run:
 #>  parameter requested successful failed_refits boundary_rate seed
-#>       days        50         50             0          0.46    2
+#>       days        50         50             0           0.7    2
 #> notes:
 #>   - full-model bootstrap distributions do not certify fixed-effect
 #>         hypothesis-test p-values
-#>   - 23 successful bootstrap refit(s) ended on a covariance boundary
+#>   - 35 successful bootstrap refit(s) ended on a covariance boundary
 #> Full bootstrap payload available in `attr(x, "bootstrap")`.
 ```
 
@@ -482,7 +580,7 @@ payload$metadata$notes
 #> [1] "full-model bootstrap distributions do not certify fixed-effect hypothesis-test p-values"
 #> 
 #> [[2]]
-#> [1] "23 successful bootstrap refit(s) ended on a covariance boundary"
+#> [1] "35 successful bootstrap refit(s) ended on a covariance boundary"
 ```
 
 `test_effect(..., method = "bootstrap")` simulates under a fixed-effect
@@ -920,9 +1018,9 @@ summary(rfit, tests = "coefficients")
 #> Fixed effects:
 #>                     Estimate Std. Error        df    t value  Pr(>|t|)
 #> (Intercept)        51.871482  0.6018245  3.423972  86.190373 7.785e-07
-#> trtactive          -1.971661  0.3156837 25.430247  -6.245686 1.445e-06
-#> timepost           -3.962867  0.1632536 22.000014 -24.274304   < 1e-16
-#> trtactive:timepost -2.818065  0.2308754 22.000014 -12.206000 2.865e-11
+#> trtactive          -1.971661  0.3156837 25.430248  -6.245686 1.445e-06
+#> timepost           -3.962867  0.1632536 22.000010 -24.274304   < 1e-16
+#> trtactive:timepost -2.818065  0.2308754 22.000010 -12.206000 2.865e-11
 #>                           method
 #> (Intercept)        satterthwaite
 #> trtactive          satterthwaite
@@ -1119,7 +1217,7 @@ w["trtactive:timepost"] <- 1
 lc <- mm_lincomb(rfit, weights = w)
 lc[, c("estimate", "lower", "upper", "p_value", "method")]
 #>    estimate     lower     upper      p_value        method
-#> 1 -2.818065 -3.296872 -2.339259 2.865068e-11 satterthwaite
+#> 1 -2.818065 -3.296872 -2.339259 2.865075e-11 satterthwaite
 ```
 
 [`mm_lincomb()`](https://bbuchsbaum.github.io/mixeff/reference/mm_lincomb.md)

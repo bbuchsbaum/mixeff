@@ -24,7 +24,9 @@ mm_control(
   optCtrl = NULL,
   disp_method = NULL,
   disp_dof_correction = NULL,
-  max_phi_iter = NULL
+  max_phi_iter = NULL,
+  initializer_max_feval = NULL,
+  threads = NULL
 )
 ```
 
@@ -35,7 +37,9 @@ mm_control(
   Integer verbosity level. Use `-1` to suppress the automatic model
   explanation and the fit notices (the GLMM estimator notice, the
   `mm_rows_dropped` missing-value notice, grouping coercion and scaling
-  advisories).
+  advisories). Values greater than zero also print GLMM optimizer phases
+  and evaluation counts to the console, throttled to about every 25
+  evaluations or five seconds at an evaluation boundary.
 
 - max_feval:
 
@@ -48,7 +52,8 @@ mm_control(
   initializer; this control is shared by the initializer and joint
   optimizer, not a total wall-time or whole-fit evaluation cap.
   Increasing it can therefore lengthen initialization as well as joint
-  fitting.
+  fitting, unless `initializer_max_feval` supplies a separate
+  initializer budget.
 
 - optimizer:
 
@@ -56,11 +61,12 @@ mm_control(
   of `"auto"` (default behavior), `"bobyqa"`, `"newuoa"`, `"cobyla"`,
   `"pattern_search"`, `"trust_bq"`, or the PRIMA variants
   (`"prima_bobyqa"`, `"prima_cobyla"`, `"prima_lincoa"`,
-  `"prima_newuoa"`). An unsupported or not-compiled choice raises a
-  typed error rather than silently falling back. The bundled R build
-  excludes NLopt and PRIMA, so their named optimizers (including
-  `"bobyqa"`) are unavailable in that build. `NULL`/`"auto"` keep
-  automatic selection.
+  `"prima_newuoa"`). Unknown or not-compiled choices raise an
+  `mm_arg_error` immediately in `mm_control()`. For lme4 compatibility,
+  `"bobyqa"` selects `"auto"` with an `mm_optimizer_substitution_notice`
+  message. The bundled R build excludes NLopt and PRIMA. Explicit
+  backend names such as `"nlopt_bobyqa"` and `"prima_bobyqa"` require
+  their respective backends. `NULL`/`"auto"` keep automatic selection.
 
 - start:
 
@@ -119,6 +125,28 @@ mm_control(
   settings have no effect: they are kept on the control, and the fit
   announces that they were ignored with an `mm_control_ignored_notice`
   message (silenced by `verbose = -1`). lme4 ignores them silently.
+
+- initializer_max_feval:
+
+  Optional positive integer giving a joint-Laplace GLMM's profiled
+  initializer its own objective-evaluation budget. `max_feval` then
+  controls only the joint optimizer. `NULL` preserves the shared-budget
+  behavior. Neither budget caps wall time, inner PIRLS iterations, or
+  later certification. Refused for LMMs and profiled-only GLMMs. Inspect
+  `fit$fit$optimizer$initializer` for the initializer's count and stop
+  code.
+
+- threads:
+
+  Maximum number of threads for large dense matrix operations during a
+  fit. A positive whole number overrides the session option
+  `options(mixeff.threads = 4L)`. The default, `NULL`, uses the option
+  when the control is created, or one thread if it is unset. Use
+  `mm_control(threads = 1L)` for sequential fitting. The resolved budget
+  is stored in `fit$control$threads`. Small operations can run serially.
+  [`bootstrap_control()`](https://bbuchsbaum.github.io/mixeff/reference/bootstrap_control.md)
+  separately controls parallel replicate refits. Each replicate uses
+  sequential matrix operations.
 
 ## Value
 

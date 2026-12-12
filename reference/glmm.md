@@ -104,14 +104,15 @@ glmm(
   Laplace route, matching `glmer()`'s default estimator, and requires
   `nAGQ = 1`; it certifies Wald standard errors, tests, and intervals.
   Its optimizer cost is higher than the profiled path's; cap it with
-  `mm_control(max_feval = )`. `"pirls_profiled"` is the fast profiled
-  PIRLS path (equivalent to lme4's `nAGQ = 0` fast estimate); its
-  coefficients do not match `glmer(nAGQ = 1)` exactly and Wald inference
-  is withheld. When `method` is not supplied and the request needs the
-  profiled path – a negative-binomial family (the joint route is not
-  available for it yet), `nAGQ > 1`, or `inference = "working_hessian"`
-  – `glmm()` uses `"pirls_profiled"` and says so with an
-  `mm_estimator_notice` message (silence with
+  `mm_control(max_feval = )`; set `initializer_max_feval` separately to
+  bound the preceding profiled initialization. `"pirls_profiled"` is the
+  fast profiled PIRLS path (equivalent to lme4's `nAGQ = 0` fast
+  estimate); its coefficients do not match `glmer(nAGQ = 1)` exactly and
+  Wald inference is withheld. When `method` is not supplied and the
+  request needs the profiled path – a negative-binomial family (the
+  joint route is not available for it yet), `nAGQ > 1`, or
+  `inference = "working_hessian"` – `glmm()` uses `"pirls_profiled"` and
+  says so with an `mm_estimator_notice` message (silence with
   `mm_control(verbose = -1)`). An explicit `method = "joint_laplace"`
   with a negative-binomial family or `nAGQ != 1` is refused, never
   swapped.
@@ -166,15 +167,15 @@ An object of class `mm_glmm`, also inheriting from `mm_fit` and
 
 ## Details
 
-Optimization runs inside a single native call with no progress output:
-the pre-fit explanation block (when `verbose >= 0`) is the last thing
-printed before the fitted result returns. The fit checks for a user
-interrupt (Ctrl-C / Esc) between optimizer evaluations and stops with a
-typed `mm_interrupted` error (the check happens at evaluation
-boundaries, so a single very expensive evaluation finishes first).
-Evaluation budgets are bounded (a bounded budget caps optimizer
-iterations; it does not prove every native evaluation terminates);
-runtime on large problems is governed by `mm_control(max_feval = )`.
+Use `mm_control(verbose = 1)` to print optimizer phases and evaluation
+counts during a GLMM fit. Inner PIRLS iterations and later certification
+are not included in these counts. The fit checks for a user interrupt
+(Ctrl-C / Esc) between optimizer evaluations and stops with a typed
+`mm_interrupted` error (the check happens at evaluation boundaries, so a
+single very expensive evaluation finishes first). Evaluation budgets are
+bounded (a bounded budget caps optimizer iterations; it does not prove
+every native evaluation terminates); runtime on large problems also
+depends on the cost of each evaluation and certification.
 
 ## Examples
 

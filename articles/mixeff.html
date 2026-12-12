@@ -146,7 +146,7 @@ and allows each subject to have a different intercept and slope.</p>
 <span><span class="co">#&gt; Linear mixed model fit by REML</span></span>
 <span><span class="co">#&gt; Formula: rt ~ days + (1 + days | subj)</span></span>
 <span><span class="co">#&gt; Fit status: converged_reduced_rank</span></span>
-<span><span class="co">#&gt; Optimizer: trust_bq; iterations: 30; objective: 1647.7</span></span>
+<span><span class="co">#&gt; Optimizer: trust_bq; iterations: 20; objective: 1647.7</span></span>
 <span><span class="co">#&gt; nobs: 180, sigma: 20.065, logLik: -823.849</span></span>
 <span><span class="co">#&gt; Fixed effects:</span></span>
 <span><span class="co">#&gt; (Intercept)        days </span></span>
@@ -200,6 +200,8 @@ glossary</a>.</p>
 <span><span class="co">#&gt; 5     bootstrap_lrt    not_assessed</span></span>
 <span><span class="co">#&gt; 6 cluster_bootstrap    not_assessed</span></span>
 <span><span class="co">#&gt; 7        profile_ci    not_assessed</span></span>
+<span><span class="co">#&gt; 8     satterthwaite  requires_check</span></span>
+<span><span class="co">#&gt; 9     kenward_roger  requires_check</span></span>
 <span><span class="co">#&gt;                      expected_reliability_reason current</span></span>
 <span><span class="co">#&gt; 1                     asymptotic_wald_z_fallback    TRUE</span></span>
 <span><span class="co">#&gt; 2          satterthwaite_unavailable_at_boundary   FALSE</span></span>
@@ -207,7 +209,9 @@ glossary</a>.</p>
 <span><span class="co">#&gt; 4               bootstrap_monte_carlo_replicates   FALSE</span></span>
 <span><span class="co">#&gt; 5                      bootstrap_lrt_requires_ml   FALSE</span></span>
 <span><span class="co">#&gt; 6 bootstrap_cluster_resample_p_value_unavailable   FALSE</span></span>
-<span><span class="co">#&gt; 7             profile_ci_unavailable_at_boundary   FALSE</span></span></code></pre></div>
+<span><span class="co">#&gt; 7             profile_ci_unavailable_at_boundary   FALSE</span></span>
+<span><span class="co">#&gt; 8            boundary_active_set_requires_checks   FALSE</span></span>
+<span><span class="co">#&gt; 9            boundary_active_set_requires_checks   FALSE</span></span></code></pre></div>
 <p>For this singular fit, <code>mixeff</code> withholds Satterthwaite
 and Kenward–Roger tests. Parametric bootstrap tests remain available.
 The inference vignette explains these restrictions and demonstrates the

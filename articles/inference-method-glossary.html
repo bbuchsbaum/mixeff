@@ -126,6 +126,12 @@ in <code>expected_reliability_reason</code> or
 request; it is not enabled by default.</td>
 </tr>
 <tr class="even">
+<td><code>requires_check</code></td>
+<td>An explicit route is listed, but engine checks must establish
+whether it can run. Active-set rows use this status; the menu does not
+run the conditional test.</td>
+</tr>
+<tr class="odd">
 <td><code>not_yet_wired</code></td>
 <td>The method is part of the inference contract but is not exposed
 through the current R bridge.</td>
@@ -169,6 +175,34 @@ enum depends on the payload type.</td>
 </tr>
 </tbody>
 </table>
+</div>
+<div class="section level2">
+<h2 id="boundary-policy-and-conditioning">Boundary policy and conditioning<a class="anchor" aria-label="anchor" href="#boundary-policy-and-conditioning"></a>
+</h2>
+<p><code>boundary_policy = "default"</code> preserves the ordinary
+route. <code>"active_set"</code> requires an explicit Satterthwaite or
+Kenward–Roger request through <code><a href="../reference/contrast.html">contrast()</a></code>,
+<code><a href="../reference/test_effect.html">test_effect()</a></code>, <code><a href="../reference/inference_table.html">inference_table()</a></code>, or LMM
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>. At supported boundaries it conditions on
+certified zero variances in unweighted REML LMMs with independent scalar
+or diagonal covariance components and estimated residual sigma. Interior
+fits use ordinary inference.</p>
+<p><code>conditioning_applied</code> reports whether conditioning
+actually occurred; <code>fixed_components</code> names the selected zero
+components and <code>fixed_theta_indices</code> gives their zero-based
+engine parameter indices. Successful conditional results are graded
+<code>low</code>: covariance-structure selection uncertainty is
+excluded. The method’s ordinary <code>reliability_reason</code> still
+identifies the numerical approximation; the boundary fields and engine
+notes supply its conditional interpretation.</p>
+<p><code>boundary_active_set_requires_checks</code> is the menu’s
+prediction code. <code>boundary_active_set_unavailable</code> identifies
+a refused active-set result; <code>reason</code> and
+<code>reason_detail</code> retain the engine’s explanation. No p-value
+or alternative inference method is silently substituted. Invalid
+method-policy combinations raise
+<code>boundary_policy_requires_explicit_method</code>; GLMM requests
+raise <code>boundary_policy_requires_lmm</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="expected_reliability_reason-and-reliability_reason">

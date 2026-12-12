@@ -2,6 +2,83 @@
 
 ## mixeff 0.2.0
 
+- [`lmm()`](https://bbuchsbaum.github.io/mixeff/reference/lmm.md) and
+  [`glmm()`](https://bbuchsbaum.github.io/mixeff/reference/glmm.md)
+  accept `mm_control(threads = 4L)` for parallel matrix operations. Set
+  `options(mixeff.threads = 4L)` for the session. The default is one
+  thread. Bootstrap workers have a separate budget.
+
+- Updated the bundled mixeff-rs engine to `21ff3ec`, based on
+  1.0.0-rc.7. Fit notes now report when the engine switches optimizer
+  routes.
+
+- `mm_formula_manifest()$crate_version` now reports the bundled
+  mixeff-rs version recorded in fitted model artifacts.
+
+- [`contrast()`](https://bbuchsbaum.github.io/mixeff/reference/contrast.md)
+  forwards emmeans grids and lists to
+  [`emmeans::contrast()`](https://rvlenth.github.io/emmeans/reference/contrast.html).
+  GLMM
+  [`verify_convergence()`](https://bbuchsbaum.github.io/mixeff/reference/verify_convergence.md)
+  uses the fitted optimizer’s recorded budget when available. LMM
+  verification scales its default objective tolerance with the fitted
+  objective and still accepts an explicit absolute tolerance
+  ([\#17](https://github.com/bbuchsbaum/mixeff/issues/17)).
+
+- `mm_control(optimizer = "bobyqa")` now signals a typed compatibility
+  message and uses automatic optimizer selection.
+  [`mm_allfit()`](https://bbuchsbaum.github.io/mixeff/reference/mm_allfit.md)
+  requests the actual backend for each comparison
+  ([\#17](https://github.com/bbuchsbaum/mixeff/issues/17)).
+
+- Joint-Laplace GLMMs accept `mm_control(initializer_max_feval = )` to
+  cap the profiled initializer separately from the joint optimizer’s
+  `max_feval`. Leaving it unset preserves the shared budget.
+  `verbose = 1` prints GLMM optimizer phases and evaluation counts;
+  initializer counts and stop codes remain available in
+  `fit$fit$optimizer$initializer`. These are evaluation budgets, not
+  whole-fit wall-time limits
+  ([\#13](https://github.com/bbuchsbaum/mixeff/issues/13)).
+
+- [`mm_control()`](https://bbuchsbaum.github.io/mixeff/reference/mm_control.md)
+  now rejects unknown optimizers and the bundled build’s unavailable
+  NLopt/PRIMA optimizers before fitting.
+  [`mm_allfit()`](https://bbuchsbaum.github.io/mixeff/reference/mm_allfit.md)
+  retains these failures and continues. Optimizer-certificate
+  documentation explains raw KKT thresholds, objective scaling, and
+  separate curvature-scaled evidence (follow-up to
+  [\#13](https://github.com/bbuchsbaum/mixeff/issues/13)).
+
+- Engine updated to mixeff-rs 1.0.0-rc.6 (`bcfeff42`). A zero
+  random-intercept variance no longer causes a supported weak random
+  slope to collapse to zero (mixeff-rs
+  [\#19](https://github.com/bbuchsbaum/mixeff/issues/19)).
+  Installed-package regression coverage checks the reported simulated
+  case against the independently evaluated REML criterion.
+
+- [`contrast()`](https://bbuchsbaum.github.io/mixeff/reference/contrast.md),
+  [`test_effect()`](https://bbuchsbaum.github.io/mixeff/reference/test_effect.md),
+  [`inference_table()`](https://bbuchsbaum.github.io/mixeff/reference/inference_table.md),
+  and LMM [`summary()`](https://rdrr.io/r/base/summary.html) now accept
+  `boundary_policy = "active_set"` with an explicit Satterthwaite or
+  Kenward–Roger method. At supported variance boundaries, inference
+  conditions on certified zero covariance components. Results retain the
+  policy, whether conditioning occurred, the fixed components, and
+  refusal reasons. Conditional results have low reliability because
+  covariance-structure selection uncertainty is excluded. `"default"`
+  and `method = "auto"` are unchanged; unsupported explicit requests
+  never silently fall back. See
+  [`?boundary_policy`](https://bbuchsbaum.github.io/mixeff/reference/boundary_policy.md)
+  and the inference vignette for limits and examples.
+
+- [`inference_options()`](https://bbuchsbaum.github.io/mixeff/reference/inference_options.md)
+  lists active-set routes separately by policy, and printed LMM
+  summaries identify conditioning and its interpretation. Rust timings
+  that omit artifact inspection do not describe
+  [`lmm()`](https://bbuchsbaum.github.io/mixeff/reference/lmm.md)
+  performance: the R fit path serializes an artifact and completes
+  deferred certification.
+
 - Case-weighted LMMs with a vector theta (for example `(1 + x | g)`) are
   now optimized. With the default optimizer, a fit whose weights had
   `sum(log(weights)) > 0` could return the starting theta and still
@@ -9,18 +86,22 @@
   of the weights (mixeff-rs
   [\#15](https://github.com/bbuchsbaum/mixeff/issues/15), engine
   re-pinned to `dee2d3f`).
+
 - [`test_random_effect()`](https://bbuchsbaum.github.io/mixeff/reference/test_random_effect.md)
   on the only random-effect term of a weighted LMM now compares against
   the weighted fixed-effects model. It previously used an unweighted
   linear model, so the statistic was wrong in either direction
   (mixeff-rs [\#16](https://github.com/bbuchsbaum/mixeff/issues/16)).
+
 - Engine re-pinned to mixeff-rs `82527b4`: the engine’s own
   likelihood-ratio paths now refuse models fitted with different case or
   prior weights, and no longer classify GLMMs as REML fits. No R-visible
   results change.
+
 - Scalar `optCtrl$xtol_abs` and `rhobeg` now broadcast to the theta
   dimension in the engine; nonscalar mismatches and invalid values
   remain errors.
+
 - Joint-Laplace diagnostics distinguish the unassessed fit-time Hessian
   from the later inference Hessian. Optimizer certificates print
   derivative-evidence quality and reasons; covariance notes identify its

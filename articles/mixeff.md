@@ -79,7 +79,7 @@ fit
 #> Linear mixed model fit by REML
 #> Formula: rt ~ days + (1 + days | subj)
 #> Fit status: converged_reduced_rank
-#> Optimizer: trust_bq; iterations: 30; objective: 1647.7
+#> Optimizer: trust_bq; iterations: 20; objective: 1647.7
 #> nobs: 180, sigma: 20.065, logLik: -823.849
 #> Fixed effects:
 #> (Intercept)        days 
@@ -149,6 +149,8 @@ opt$table[, c("method", "expected_status",
 #> 5     bootstrap_lrt    not_assessed
 #> 6 cluster_bootstrap    not_assessed
 #> 7        profile_ci    not_assessed
+#> 8     satterthwaite  requires_check
+#> 9     kenward_roger  requires_check
 #>                      expected_reliability_reason current
 #> 1                     asymptotic_wald_z_fallback    TRUE
 #> 2          satterthwaite_unavailable_at_boundary   FALSE
@@ -157,6 +159,8 @@ opt$table[, c("method", "expected_status",
 #> 5                      bootstrap_lrt_requires_ml   FALSE
 #> 6 bootstrap_cluster_resample_p_value_unavailable   FALSE
 #> 7             profile_ci_unavailable_at_boundary   FALSE
+#> 8            boundary_active_set_requires_checks   FALSE
+#> 9            boundary_active_set_requires_checks   FALSE
 ```
 
 For this singular fit, `mixeff` withholds Satterthwaite and

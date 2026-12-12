@@ -92,7 +92,7 @@ reporting_table(fit, "overview")
 #>         fit_status                          converged_interior
 #>          inference             3/3 available fixed-effect rows
 #>    artifact_schema       mixedmodels.compiled_model_artifact 1
-#>      crate_version                                  1.0.0-rc.5
+#>      crate_version                                  1.0.0-rc.7
 #>    package_version                                       0.2.0
 ```
 

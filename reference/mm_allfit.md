@@ -27,9 +27,9 @@ mm_allfit(fit, optimizers = mm_allfit_optimizers(), verbose = FALSE)
 
   Character vector of
   [`mm_control()`](https://bbuchsbaum.github.io/mixeff/reference/mm_control.md)
-  optimizer names. The default tries every name
-  [`mm_control()`](https://bbuchsbaum.github.io/mixeff/reference/mm_control.md)
-  accepts.
+  optimizer names. The default includes both available and optional
+  optimizers. `"bobyqa"` requests the actual NLopt backend in this
+  comparison.
 
 - verbose:
 

@@ -105,12 +105,17 @@ only to format the <code>approx_cost</code> column.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An <code>mm_inference_options</code> object with a <code>table</code> data frame of one
-row per candidate method.</p>
+row per candidate method and boundary policy. Active-set rows require
+engine checks; listing them does not certify that conditioning is available.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Like <code><a href="random_options.html">random_options()</a></code>, this function does not rank or recommend. There is
 no "best method" row.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p><a href="boundary_policy.html">boundary_policy</a></p></div>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

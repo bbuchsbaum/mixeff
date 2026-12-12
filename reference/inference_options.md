@@ -42,10 +42,15 @@ inference_options(fit, term = NULL, nsim = 1000L, ...)
 ## Value
 
 An `mm_inference_options` object with a `table` data frame of one row
-per candidate method.
+per candidate method and boundary policy. Active-set rows require engine
+checks; listing them does not certify that conditioning is available.
 
 ## Details
 
 Like
 [`random_options()`](https://bbuchsbaum.github.io/mixeff/reference/random_options.md),
 this function does not rank or recommend. There is no "best method" row.
+
+## See also
+
+[boundary_policy](https://bbuchsbaum.github.io/mixeff/reference/boundary_policy.md)

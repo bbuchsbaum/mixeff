@@ -13,6 +13,7 @@ test_effect(
     "cluster_bootstrap", "asymptotic", "boundary_lrt", "none"),
   bootstrap = NULL,
   group = NULL,
+  boundary_policy = "default",
   ...
 )
 
@@ -24,6 +25,7 @@ test_effect(
     "cluster_bootstrap", "asymptotic", "boundary_lrt", "none"),
   bootstrap = NULL,
   group = NULL,
+  boundary_policy = "default",
   ...
 )
 ```
@@ -54,6 +56,14 @@ test_effect(
   for crossed or multi-grouping-factor models. In schema 1.0.0, cluster
   resampling is an estimator-distribution target and term-level p-values
   return `not_assessed` with a stable reason code.
+
+- boundary_policy:
+
+  `"default"` preserves existing inference. `"active_set"` explicitly
+  requests conditional inference with `method = "satterthwaite"` or
+  `"kenward_roger"`. See
+  [boundary_policy](https://bbuchsbaum.github.io/mixeff/reference/boundary_policy.md)
+  for support and interpretation.
 
 - ...:
 

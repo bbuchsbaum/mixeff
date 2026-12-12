@@ -121,7 +121,12 @@ test_that("verify_convergence() runs on a joint-Laplace GLMM fit", {
   expect_equal(verify_convergence(restored, jitter_starts = 1L), v)
   bounded <- verify_convergence(fit, jitter_starts = 0L, max_feval = 1L)
   expect_identical(bounded$max_feval, 1L)
-  expect_false(all(bounded$table$agrees))
+  # RC7 restarts at the recorded joint optimum. A one-evaluation cap
+  # should stop the search even when that first point already agrees.
+  expect_identical(bounded$table$label, "restart_from_optimum")
+  expect_match(bounded$table$return_code, "MAXEVAL_REACHED", fixed = TRUE)
+  expect_equal(bounded$table$objective_delta, 0, tolerance = 1e-10)
+  expect_true(bounded$table$agrees)
 
   # A saved fit may lack the engine metadata but still have its fit control.
   restored$artifact$glmm_fit_metadata$optimizer_max_feval <- NULL

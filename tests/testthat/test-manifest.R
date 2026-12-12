@@ -19,6 +19,16 @@ test_that("manifest version fields are non-empty strings", {
   }
 })
 
+test_that("the manifest reports the same engine version as fitted artifacts", {
+  d <- data.frame(
+    y = c(1, 2, 1, 4, 5, 4, 7, 8, 6, 9, 9, 10),
+    g = factor(rep(1:4, each = 3))
+  )
+  fit <- lmm(y ~ 1 + (1 | g), data = d)
+  expect_identical(mm_formula_manifest()$crate_version,
+                   fit$artifact$schema$crate_version)
+})
+
 test_that("manifest exposes the formula schema version", {
   m <- mm_formula_manifest()
   expect_type(m$schema_versions, "list")

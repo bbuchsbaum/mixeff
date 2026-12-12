@@ -184,13 +184,14 @@ bootstrap_control <- function(nsim = 999L,
   )
 }
 
-# Validate a worker-thread count (bootstrap_control(), confint()/profile()
+# Validate a thread count (mm_control(), bootstrap_control(), confint()/profile()
 # `threads`). Any positive whole number is honoured as asked: the default is
 # 1 and a larger value is the user's explicit opt-in (CRAN policy: <= 2
 # unless the user asks for more).
 mm_check_threads <- function(threads) {
   if (!is.numeric(threads) || length(threads) != 1L || is.na(threads) ||
-      threads < 1 || threads != round(threads) || !is.finite(threads)) {
+      !is.finite(threads) || threads < 1 || threads > .Machine$integer.max ||
+      threads != round(threads)) {
     mm_abort(
       message = "`threads` must be a single positive whole number.",
       class = "mm_arg_error",

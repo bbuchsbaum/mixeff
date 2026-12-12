@@ -2,6 +2,6 @@
 # Provenance for the bundled src/rust/upstream/mixeff-rs/ snapshot.
 crate        = "mixeff-rs"
 source       = "https://github.com/bbuchsbaum/mixeff-rs.git"
-requested    = "a3ca2c6cfb2a85257528fa4c59ae28f63e3dbfc3"
-resolved_sha = "a3ca2c6cfb2a85257528fa4c59ae28f63e3dbfc3"
-vendored_utc = "2026-11-13T14:09:54Z"
+requested    = "21ff3ec70562dd1615bfd38489c0d84a165510b7"
+resolved_sha = "21ff3ec70562dd1615bfd38489c0d84a165510b7"
+vendored_utc = "2026-12-12T16:41:19Z"

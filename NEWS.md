@@ -1,5 +1,12 @@
 # mixeff 0.2.0
 
+* `lmm()` and `glmm()` accept `mm_control(threads = 4L)` for parallel
+  matrix operations. Set `options(mixeff.threads = 4L)` for the session.
+  The default is one thread. Bootstrap workers have a separate budget.
+* Updated the bundled mixeff-rs engine to `21ff3ec`, based on 1.0.0-rc.7.
+  Fit notes now report when the engine switches optimizer routes.
+* `mm_formula_manifest()$crate_version` now reports the bundled mixeff-rs
+  version recorded in fitted model artifacts.
 * `contrast()` forwards emmeans grids and lists to `emmeans::contrast()`.
   GLMM `verify_convergence()` uses the fitted optimizer's recorded budget when
   available. LMM verification scales its default objective tolerance with the

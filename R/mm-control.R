@@ -85,6 +85,15 @@
 #'   announces that they were ignored with an `mm_control_ignored_notice`
 #'   message (silenced by `verbose = -1`). lme4 ignores them silently.
 #'
+#' @param threads Maximum number of threads for large dense matrix operations
+#'   during a fit. A positive whole number overrides the session option
+#'   `options(mixeff.threads = 4L)`. The default, `NULL`, uses the option
+#'   when the control is created, or one thread if it is unset. Use
+#'   `mm_control(threads = 1L)` for sequential fitting. The resolved budget
+#'   is stored in `fit$control$threads`. Small operations can run serially.
+#'   [bootstrap_control()] separately controls parallel replicate refits.
+#'   Each replicate uses sequential matrix operations.
+#'
 #' @return A list of class `mm_control`.
 #'
 #' @seealso [optimizer_certificate()] to inspect which optimizer ran and whether
@@ -95,7 +104,8 @@ mm_control <- function(verbose = 0L, max_feval = NULL, optimizer = NULL,
                        start = NULL, ftol_rel = NULL, ftol_abs = NULL,
                        xtol_rel = NULL, optCtrl = NULL,
                        disp_method = NULL, disp_dof_correction = NULL,
-                       max_phi_iter = NULL, initializer_max_feval = NULL) {
+                       max_phi_iter = NULL, initializer_max_feval = NULL,
+                       threads = NULL) {
   if (!is.null(optCtrl)) {
     oc <- mm_translate_optctrl(optCtrl)
     if (!is.null(oc$max_feval)) max_feval <- max_feval %||% oc$max_feval
@@ -112,7 +122,8 @@ mm_control <- function(verbose = 0L, max_feval = NULL, optimizer = NULL,
       input = verbose
     )
   }
-  out <- list(verbose = as.integer(verbose))
+  threads <- mm_check_threads(threads %||% getOption("mixeff.threads", 1L))
+  out <- list(verbose = as.integer(verbose), threads = threads)
 
   if (!is.null(initializer_max_feval)) {
     if (!is.numeric(initializer_max_feval) || length(initializer_max_feval) != 1L ||
@@ -337,6 +348,7 @@ mm_validate_control <- function(control) {
   }
   mm_control(
     verbose = control$verbose %||% 0L,
+    threads = control$threads,
     max_feval = control$max_feval,
     initializer_max_feval = control$initializer_max_feval,
     optimizer = control$optimizer,

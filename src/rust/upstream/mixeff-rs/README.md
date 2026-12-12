@@ -14,14 +14,22 @@ It is a native Rust implementation of the penalized-least-squares formulation
 are tested against both on shared reference problems. It is also the numerical engine
 behind the [mixeff](https://github.com/bbuchsbaum/mixeff) R package.
 
-> **Status:** release candidate `1.0.0-rc.6`. The numerical core is stable; the
+> **Status:** release candidate `1.0.0-rc.7`. The numerical core is stable; the
 > public API is in its final soak before 1.0.0, so pin the exact version.
 
 ## Installation
 
 ```toml
 [dependencies]
-mixeff-rs = "=1.0.0-rc.6"
+mixeff-rs = "=1.0.0-rc.7"
+```
+
+Before the candidate reaches crates.io, use the full commit SHA from the
+tested revision in place of `<commit>` in the Git dependency below.
+
+```toml
+[dependencies]
+mixeff-rs = { git = "https://github.com/bbuchsbaum/mixeff-rs", rev = "<commit>" }
 ```
 
 The default build includes the NLopt optimizers and needs CMake and a C/C++
@@ -138,10 +146,20 @@ numerical output.
 | Feature | Default | What it does |
 | --- | :---: | --- |
 | `nlopt` | ✓ | NLopt BOBYQA/NEWUOA optimizers, the fastest path. Needs CMake and a C/C++ toolchain. |
+| `parallel` | ✓ | Runs faer's large dense-block kernels in parallel (rayon). Without it they run sequentially and the rayon dependency stack is not built. |
 | `prima` | | Routes bounded LMM optimization through the PRIMA C library. Set `PRIMA_DIR` if it is installed under a custom prefix. |
-| `faer-backend` | | Experimental: faster blocked-Cholesky updates via [faer](https://crates.io/crates/faer) on crossed designs. Results differ at rounding level; benchmark before adopting. |
+| `faer-backend` | | Experimental: also routes the remaining small off-diagonal blocked-Cholesky updates through [faer](https://crates.io/crates/faer). Large dense blocks use faer regardless (see below). Results differ at rounding level. |
 | `rayon` | | Opt-in parallel execution for batch fitting of many responses. |
 | `unstable-internals` | | Exposes internal modules (`compiler`, `datasets`, `pathology`). Not covered by SemVer. |
+
+Dense blocks larger than 256 columns (the second grouping factor of a crossed
+design, for example) are always factored with [faer](https://crates.io/crates/faer);
+smaller blocks keep the crate's own kernels. With the `parallel` feature on a
+native target those kernels use every core; set `MIXEFF_NUM_THREADS` before the
+first fit to cap them (`1` is sequential; unset or `0` uses rayon's default,
+which honours `RAYON_NUM_THREADS`). Hosts with a core limit, such as an R
+package under `R CMD check`, should set it to `2` or less, or build without
+`parallel`. Without the feature, and always on `wasm32`, they run sequentially.
 
 With `default-features = false`, the crate builds in pure Rust and uses its
 own TrustBQ optimizer. This suits restricted build systems and binary
@@ -153,7 +171,7 @@ inherit the defaults:
 | Rust application | default (`nlopt`) |
 | Restricted or pure-Rust builds | `default-features = false` |
 | R package, CRAN build | `default-features = false` |
-| R package, performance build | explicit `nlopt`, adding `faer-backend` only after wrapper CI evidence |
+| R package, performance build | explicit `nlopt` |
 
 ## Documentation
 

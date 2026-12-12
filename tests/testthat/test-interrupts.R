@@ -36,7 +36,7 @@ test_that("interrupt demo handles negative input by clamping to zero", {
   expect_true(out >= 0L)
 })
 
-test_that("a running fit stops cleanly with mm_interrupted on SIGINT", {
+check_fit_interrupt <- function(threads) {
   skip_on_cran()
   skip_if_not_installed("processx")
   skip_if_not_installed("pkgload")
@@ -62,10 +62,14 @@ test_that("a running fit stops cleanly with mm_interrupted on SIGINT", {
     "d$y <- rbinom(n, 1, plogis(-0.5 + 0.3 * d$x + rnorm(800)[d$s] + rnorm(400)[d$it]))",
     "cat('READY\\n')",
     "r <- tryCatch({",
-    "  glmm(y ~ x + (1 | s) + (1 | it), d, binomial, control = mm_control(verbose = -1))",
+    "  suppressMessages(glmm(y ~ x + (1 + x || s) + (1 | it), d, binomial,",
+    sprintf("                        control = mm_control(verbose = 1, threads = %dL)))", threads),
     "  'COMPLETED'",
     "}, mm_interrupted = function(e) 'MM_INTERRUPTED', error = function(e) paste('ERROR', conditionMessage(e)))",
     "cat(r, '\\n')",
+    "d2 <- data.frame(y = rnorm(100), g = factor(rep(1:10, each = 10)))",
+    "m <- lmm(y ~ 1 + (1 | g), d2, control = mm_control(threads = 1L, verbose = -1))",
+    "stopifnot(m$control$threads == 1L, is.finite(as.numeric(logLik(m))))",
     "cat('ALIVE', mixeff:::mm_interrupt_demo(3L), '\\n')"
   ), script)
   p <- processx::process$new(file.path(R.home("bin"), "Rscript"), script,
@@ -73,12 +77,14 @@ test_that("a running fit stops cleanly with mm_interrupted on SIGINT", {
   on.exit(p$kill(), add = TRUE)
   out <- ""
   deadline <- Sys.time() + 120
-  while (!grepl("READY", out) && p$is_alive() && Sys.time() < deadline) {
+  # Synchronize with the optimizer, since faster fits can finish during a
+  # fixed delay and interrupting at READY can land during R preprocessing.
+  while (!grepl("evaluation", out) && p$is_alive() && Sys.time() < deadline) {
     p$poll_io(500)
     out <- paste0(out, p$read_output())
   }
   skip_if_not(grepl("READY", out), "child process did not start")
-  Sys.sleep(2)
+  expect_match(out, "evaluation", fixed = TRUE)
   p$interrupt()
   p$wait(60000)
   out <- paste0(out, p$read_all_output())
@@ -86,4 +92,12 @@ test_that("a running fit stops cleanly with mm_interrupted on SIGINT", {
   expect_match(out, "MM_INTERRUPTED", fixed = TRUE)
   # The R session survives and the native library is still usable.
   expect_match(out, "ALIVE 3", fixed = TRUE)
+}
+
+test_that("a serial fit stops cleanly with mm_interrupted on SIGINT", {
+  check_fit_interrupt(1L)
+})
+
+test_that("a parallel fit can be interrupted and followed by a serial fit", {
+  check_fit_interrupt(2L)
 })

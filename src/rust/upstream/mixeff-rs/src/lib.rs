@@ -161,10 +161,15 @@ pub mod guide;
 // Numerical primitives (blocked Cholesky, pivoted QR, rank updates). Internal
 // to the crate's fit path; not part of the stable public API. Demoted from
 // `pub` for v1.0 — see docs/v1_0_release_roadmap.md Phase A.
+pub(crate) mod clock;
 pub(crate) mod linalg;
 pub mod model;
 mod optimizer;
 pub(crate) mod parallel;
+#[cfg(all(feature = "scoped-parallel", not(target_arch = "wasm32")))]
+mod threading;
+#[cfg(all(feature = "scoped-parallel", not(target_arch = "wasm32")))]
+pub use threading::with_dense_threads;
 
 #[cfg(feature = "unstable-internals")]
 pub mod pathology;

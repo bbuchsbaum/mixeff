@@ -50,7 +50,9 @@ test_that("joint optimizer and covariance Hessians report distinct stages", {
   expect_identical(attr(V, "mm_status"), "available")
   expect_identical(attr(V, "mm_reliability"), "moderate")
   notes <- paste(attr(V, "mm_notes"), collapse = " ")
-  expect_match(notes, "finite", ignore.case = TRUE)
+  expect_identical(cert$raw$optimizer_name, "trust_bq")
+  expect_match(notes, "central-difference Hessian of the analytic full joint-laplace logit score",
+               ignore.case = TRUE)
   expect_match(notes, "theta", ignore.case = TRUE)
   expect_match(notes, "inference", ignore.case = TRUE)
   restored <- unserialize(serialize(g, NULL))

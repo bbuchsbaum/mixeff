@@ -16,7 +16,8 @@ mm_control(
   disp_method = NULL,
   disp_dof_correction = NULL,
   max_phi_iter = NULL,
-  initializer_max_feval = NULL
+  initializer_max_feval = NULL,
+  threads = NULL
 )
 }
 \arguments{
@@ -98,6 +99,15 @@ then controls only the joint optimizer. \code{NULL} preserves the shared-budget
 behavior. Neither budget caps wall time, inner PIRLS iterations, or later
 certification. Refused for LMMs and profiled-only GLMMs. Inspect
 \code{fit$fit$optimizer$initializer} for the initializer's count and stop code.}
+
+\item{threads}{Maximum number of threads for large dense matrix operations
+during a fit. A positive whole number overrides the session option
+\code{options(mixeff.threads = 4L)}. The default, \code{NULL}, uses the option
+when the control is created, or one thread if it is unset. Use
+\code{mm_control(threads = 1L)} for sequential fitting. The resolved budget
+is stored in \code{fit$control$threads}. Small operations can run serially.
+\code{\link[=bootstrap_control]{bootstrap_control()}} separately controls parallel replicate refits.
+Each replicate uses sequential matrix operations.}
 }
 \value{
 A list of class \code{mm_control}.

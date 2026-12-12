@@ -45,6 +45,20 @@ use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
 // driver's automatic selection; the chosen optimizer/source is recorded in the
 // optimizer certificate by the engine.
 
+// Keep R objects and callbacks on the entering thread, including while
+// computing deferred covariance. The engine sends only dense kernels to
+// the pool. The R build leaves unscoped work (bootstrap refits) serial.
+fn with_fit_threads<T>(
+    control_json: &str,
+    fit: impl FnOnce(&Value) -> std::result::Result<T, String>,
+) -> std::result::Result<T, String> {
+    let control: Value = serde_json::from_str(control_json)
+        .map_err(|e| format!("mm_fit_error: invalid control JSON: {e}"))?;
+    let threads = bridge_threads(&control)?;
+    mixeff_rs::with_dense_threads(threads, || fit(&control))
+        .map_err(|e| format!("mm_arg_error: {e}"))?
+}
+
 /// Map a caller optimizer name (mm_control(optimizer=)) to the engine enum.
 /// Error type for every fallible `#[extendr]` entry point.
 ///
@@ -417,7 +431,6 @@ const SCHEMA_NAME_MARGINAL_QUANTITY_TABLE: &str = "mixedmodels.marginal_quantity
 const SCHEMA_VERSION_MARGINAL_QUANTITY_TABLE: &str = "1.0.0";
 const SCHEMA_NAME_MODEL_COMPARISON_TABLE: &str = "mixedmodels.model_comparison_table";
 const SCHEMA_VERSION_MODEL_COMPARISON_TABLE: &str = "1.0.0";
-const MIXEDMODELS_CRATE_VERSION: &str = "0.1.0";
 
 // Closed list of (schema_name, schema_version) the wrapper currently
 // knows how to consume. Future phases extend this when artifacts gain
@@ -605,6 +618,7 @@ fn mm_parse_formula(formula: &str) -> std::result::Result<String, MmBridgeError>
 /// @noRd
 #[extendr]
 fn mm_formula_manifest() -> List {
+    let artifact = mixeff_rs::compiler::SchemaMetadata::compiled_model_artifact();
     let operators: Robj = vec!["+", "-", "*", ":", "/", "&", "|", "||"].into();
     let intercept_forms: Robj = vec!["1", "0", "-1"].into();
     let random_term_forms: Robj = vec![
@@ -703,7 +717,7 @@ fn mm_formula_manifest() -> List {
 
     list!(
         mixeff_rust_version = env!("CARGO_PKG_VERSION"),
-        crate_version = MIXEDMODELS_CRATE_VERSION,
+        crate_version = artifact.crate_version.unwrap_or_default(),
         schema_versions = schema_versions,
         formula_features = formula_features,
         capabilities = capabilities,
@@ -878,9 +892,7 @@ fn mm_fit_lmm_json(
     #[extendr(default = "NULL")] spec_handle: Robj,
     #[extendr(default = "FALSE")] keep_handle: bool,
 ) -> std::result::Result<Robj, MmBridgeError> {
-    (|| -> std::result::Result<Robj, String> {
-        let _control: Value = serde_json::from_str(control_json)
-            .map_err(|e| format!("mm_fit_error: invalid control JSON: {}", e))?;
+    with_fit_threads(control_json, |control| {
         // Build from the spec `lmm()` compiled (no second compile/audit, no
         // data on the wire); without one, compile from the data here.
         let mut model = match take_compiled_spec(&spec_handle) {
@@ -906,7 +918,7 @@ fn mm_fit_lmm_json(
         // Caller optimizer controls (mm_control optimizer/tolerance/start/max_feval);
         // default keeps the driver's automatic selection. Applied here and in the
         // recompute helper so refits (predict/inference) reproduce the same fit.
-        let optimizer_control = parse_optimizer_control(&_control)?;
+        let optimizer_control = parse_optimizer_control(control)?;
         let fit_options = if reml {
             FitOptions::reml()
         } else {
@@ -1016,7 +1028,7 @@ fn mm_fit_lmm_json(
             handle = handle
         )
         .into())
-    })()
+    })
     .map_err(MmBridgeError)
 }
 
@@ -1048,9 +1060,7 @@ fn mm_fit_glmm_json(
     #[extendr(default = "NULL")] spec_handle: Robj,
     #[extendr(default = "FALSE")] keep_handle: bool,
 ) -> std::result::Result<Robj, MmBridgeError> {
-    (|| -> std::result::Result<Robj, String> {
-        let _control: Value = serde_json::from_str(control_json)
-            .map_err(|e| format!("mm_fit_error: invalid control JSON: {}", e))?;
+    with_fit_threads(control_json, |control| {
         // Build from the spec `glmm()` compiled when there is one (no second
         // compile/audit, no data on the wire); otherwise from the data.
         let compiled = take_compiled_spec(&spec_handle);
@@ -1086,14 +1096,14 @@ fn mm_fit_glmm_json(
         let weights = optional_case_weights(&weights, nrow)?;
         let offset = optional_offset(&offset, nrow)?;
         let mut model = build_glmm_model(source, family_spec, link, weights, offset)?;
-        apply_glmm_dispersion_control(&mut model, &_control)?;
+        apply_glmm_dispersion_control(&mut model, control)?;
 
         // Caller optimizer controls (mm_control optimizer/tolerance/start/max_feval)
         // route through the GLMM optimizer-control surface; absent fields keep the
         // driver's automatic selection. max_feval still caps the joint path's
         // otherwise engine-chosen budget, now via OptimizerControl rather than a
         // direct optsum poke.
-        let glmm_options = glmm_fit_options(fast, n_agq, &_control)?;
+        let glmm_options = glmm_fit_options(fast, n_agq, control)?;
         model
             .fit_with_glmm_options(glmm_options)
             .map_err(|e| format!("mm_fit_error: failed to fit GLMM: {}", e))?;
@@ -1180,7 +1190,7 @@ fn mm_fit_glmm_json(
                 "initializer": opt.initializer_feval.map(|count| serde_json::json!({
                     "function_evaluations": count,
                     "max_function_evaluations": opt.initializer_max_feval.unwrap_or_else(|| {
-                        _control.get("max_feval").and_then(Value::as_u64).map(|v| v as usize).unwrap_or(500)
+                        control.get("max_feval").and_then(Value::as_u64).map(|v| v as usize).unwrap_or(500)
                     }),
                     "return_value": opt.initializer_return_value,
                 })),
@@ -1209,7 +1219,7 @@ fn mm_fit_glmm_json(
             handle = handle
         )
         .into())
-    })()
+    })
     .map_err(MmBridgeError)
 }
 
@@ -2407,34 +2417,34 @@ fn fit_lmm_from_bridge_data(
     weights: &Doubles,
     control_json: &str,
 ) -> std::result::Result<LinearMixedModel, String> {
-    let _control: Value = serde_json::from_str(control_json)
-        .map_err(|e| format!("mm_fit_error: invalid control JSON: {}", e))?;
-    let parsed = parse_formula(formula).map_err(|e| format!("mm_formula_error: {}", e))?;
-    let df = data::build_dataframe(
-        numeric_columns,
-        categorical_values,
-        categorical_levels,
-        categorical_ordered,
-        column_order,
-    )?;
-    let weights = optional_case_weights(weights, df.nrow())?;
-    let mut model = LinearMixedModel::new(parsed, &df, weights.as_deref())
-        .map_err(|e| format!("mm_fit_error: failed to construct LMM: {}", e))?;
-    // Caller optimizer controls (mm_control optimizer/tolerance/start/max_feval);
-    // default keeps the driver's automatic selection. Applied here and in the
-    // recompute helper so refits (predict/inference) reproduce the same fit.
-    let optimizer_control = parse_optimizer_control(&_control)?;
-    let fit_options = if reml {
-        FitOptions::reml()
-    } else {
-        FitOptions::ml()
-    }
-    .with_optimizer_control(optimizer_control)
-    .with_progress_callback(r_interrupt_callback());
-    model
-        .fit_with_options(fit_options)
-        .map_err(|e| format!("mm_fit_error: failed to fit LMM: {}", e))?;
-    Ok(model)
+    with_fit_threads(control_json, |control| {
+        let parsed = parse_formula(formula).map_err(|e| format!("mm_formula_error: {}", e))?;
+        let df = data::build_dataframe(
+            numeric_columns,
+            categorical_values,
+            categorical_levels,
+            categorical_ordered,
+            column_order,
+        )?;
+        let weights = optional_case_weights(weights, df.nrow())?;
+        let mut model = LinearMixedModel::new(parsed, &df, weights.as_deref())
+            .map_err(|e| format!("mm_fit_error: failed to construct LMM: {}", e))?;
+        // Caller optimizer controls (mm_control optimizer/tolerance/start/max_feval);
+        // default keeps the driver's automatic selection. Applied here and in the
+        // recompute helper so refits (predict/inference) reproduce the same fit.
+        let optimizer_control = parse_optimizer_control(control)?;
+        let fit_options = if reml {
+            FitOptions::reml()
+        } else {
+            FitOptions::ml()
+        }
+        .with_optimizer_control(optimizer_control)
+        .with_progress_callback(r_interrupt_callback());
+        model
+            .fit_with_options(fit_options)
+            .map_err(|e| format!("mm_fit_error: failed to fit LMM: {}", e))?;
+        Ok(model)
+    })
 }
 
 fn fit_lmm_from_bridge_payload_robj(
@@ -2894,15 +2904,13 @@ fn fixed_effect_bootstrap_options(
     })
 }
 
-/// Worker-thread count from a bridge options object (`"threads"`, default 1).
-/// The engine's threaded drivers are bit-identical to the serial run for
-/// every count; the R layer validates the value, this re-checks the wire.
+/// Shared fit and replicate thread budget. Re-check the R integer on the wire.
 fn bridge_threads(value: &Value) -> std::result::Result<usize, String> {
     match value.get("threads") {
         None | Some(Value::Null) => Ok(1),
         Some(v) => v
             .as_u64()
-            .filter(|t| *t >= 1)
+            .filter(|t| (1..=i32::MAX as u64).contains(t))
             .map(|t| t as usize)
             .ok_or_else(|| format!("mm_arg_error: `threads` must be a positive integer; got {v}")),
     }
@@ -3356,36 +3364,36 @@ fn fit_glmm_from_bridge_data(
     offset: &Doubles,
     control_json: &str,
 ) -> std::result::Result<GeneralizedLinearMixedModel, String> {
-    let _control: Value = serde_json::from_str(control_json)
-        .map_err(|e| format!("mm_fit_error: invalid control JSON: {}", e))?;
-    let parsed = parse_formula(formula).map_err(|e| format!("mm_formula_error: {}", e))?;
-    let df = data::build_dataframe(
-        numeric_columns,
-        categorical_values,
-        categorical_levels,
-        categorical_ordered,
-        column_order,
-    )?;
-    let family_spec = glmm_family(family)?;
-    let link = glmm_link(link)?;
-    let (fast, _method_label) = glmm_method(method, n_agq)?;
-    let n_agq = usize::try_from(n_agq)
-        .map_err(|_| "mm_arg_error: nAGQ must be a positive integer".to_string())?;
-    let weights = optional_case_weights(weights, df.nrow())?;
-    let offset = optional_offset(offset, df.nrow())?;
-    let mut model = build_glmm_model(
-        GlmmSource::Raw(parsed, &df),
-        family_spec,
-        link,
-        weights,
-        offset,
-    )?;
-    apply_glmm_dispersion_control(&mut model, &_control)?;
-    let glmm_options = glmm_fit_options(fast, n_agq, &_control)?;
-    model
-        .fit_with_glmm_options(glmm_options)
-        .map_err(|e| format!("mm_fit_error: failed to fit GLMM: {}", e))?;
-    Ok(model)
+    with_fit_threads(control_json, |control| {
+        let parsed = parse_formula(formula).map_err(|e| format!("mm_formula_error: {}", e))?;
+        let df = data::build_dataframe(
+            numeric_columns,
+            categorical_values,
+            categorical_levels,
+            categorical_ordered,
+            column_order,
+        )?;
+        let family_spec = glmm_family(family)?;
+        let link = glmm_link(link)?;
+        let (fast, _method_label) = glmm_method(method, n_agq)?;
+        let n_agq = usize::try_from(n_agq)
+            .map_err(|_| "mm_arg_error: nAGQ must be a positive integer".to_string())?;
+        let weights = optional_case_weights(weights, df.nrow())?;
+        let offset = optional_offset(offset, df.nrow())?;
+        let mut model = build_glmm_model(
+            GlmmSource::Raw(parsed, &df),
+            family_spec,
+            link,
+            weights,
+            offset,
+        )?;
+        apply_glmm_dispersion_control(&mut model, control)?;
+        let glmm_options = glmm_fit_options(fast, n_agq, control)?;
+        model
+            .fit_with_glmm_options(glmm_options)
+            .map_err(|e| format!("mm_fit_error: failed to fit GLMM: {}", e))?;
+        Ok(model)
+    })
 }
 
 /// New-data prediction VARIANCE / intervals for a GLMM through

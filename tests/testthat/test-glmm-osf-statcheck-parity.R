@@ -101,6 +101,17 @@ test_that("raw-Year joint fits report failure or agree with the centered fit", {
     expect_identical(sub$effective_method, "fast_pirls_profiled")
     expect_true(nzchar(sub$requested_fit_status %||% ""))
     expect_true(any(grepl("estimator substitution", out, fixed = TRUE)))
+  } else if (identical(fit_status(mr), "not_assessed")) {
+    # The raw year can make the finite differences too noisy to assess.
+    # Require the engine's specific diagnosis, including a valid stop.
+    expect_identical(mr$method, "joint_laplace")
+    expect_identical(cert$status, "not_assessed")
+    expect_true(cert$evidence$optimizer_stop$acceptable_stop)
+    expect_true(any(vapply(cert$diagnostics, function(x) {
+      identical(x$code, "optimizer_not_assessed") &&
+        identical(x$payload$stationarity_check, "free_gradient_kkt_noise_dominated")
+    }, logical(1))))
+    expect_true(any(grepl("Fit status: not_assessed", out, fixed = TRUE)))
   } else if (identical(fit_status(mr), "not_optimized")) {
     # RC7 retains the joint candidate. Absence of substitution alone
     # does not certify stationarity on the uncentered design.

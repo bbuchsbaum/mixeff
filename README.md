@@ -1,26 +1,32 @@
 # mixeff
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/bbuchsbaum/mixeff/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/bbuchsbaum/mixeff/actions/workflows/R-CMD-check.yaml)
-[![test-coverage](https://github.com/bbuchsbaum/mixeff/actions/workflows/test-coverage.yaml/badge.svg)](https://github.com/bbuchsbaum/mixeff/actions/workflows/test-coverage.yaml)
+[![R-CMD-check](https://github.com/bbuchsbaum/mixeff/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main&event=push)](https://github.com/bbuchsbaum/mixeff/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/bbuchsbaum/mixeff/actions/workflows/pkgdown.yaml/badge.svg?branch=main&event=push)](https://bbuchsbaum.github.io/mixeff/)
 [![Codecov test coverage](https://codecov.io/gh/bbuchsbaum/mixeff/branch/main/graph/badge.svg)](https://app.codecov.io/gh/bbuchsbaum/mixeff?branch=main)
+[![R-universe checks](https://bbuchsbaum.r-universe.dev/mixeff/badges/checks)](https://bbuchsbaum.r-universe.dev/mixeff)
 <!-- badges: end -->
 
 > Mixed-effects models in R, with lme4-style formulas and a Rust engine.
 
 `mixeff` fits linear and generalized linear mixed-effects models through the
-[`mixeff-rs`](https://github.com/bbuchsbaum/mixeff-rs) engine. The R interface
-uses familiar formulas and extractors — `fixef`, `ranef`, `VarCorr`,
-`predict`, `anova`, `summary`, `update`, `broom::tidy`, and
-`simulate` — while keeping the compiled model, optimizer result, and
-inference metadata available for inspection.
+[`mixeff-rs`](https://github.com/bbuchsbaum/mixeff-rs) engine. The public fitting
+entry points are `lmm()` and `glmm()`. Familiar extractors — `fixef`, `ranef`,
+`VarCorr`, `predict`, `anova`, `summary`, `update`, and `simulate` — work on the
+fitted object, and the compiled model, optimizer certificate, and inference
+metadata remain available for inspection. When broom is installed,
+`broom::tidy()` methods are registered for fitted models.
 
-It is not a drop-in replacement for `lme4`: use `lmm()` or `glmm()` rather than
-`lmer()` or `glmer()`, and do not expect bit-identical estimates. The target is
-statistical agreement within documented tolerances on the package's parity
-datasets.
+It is not a drop-in replacement for `lme4`: do not expect bit-identical
+estimates. The target is statistical agreement within documented tolerances on
+the package's parity datasets.
 
-Documentation: <https://bbuchsbaum.github.io/mixeff/>
+[Documentation](https://bbuchsbaum.github.io/mixeff/) ·
+[Get started](https://bbuchsbaum.github.io/mixeff/articles/mixeff.html) ·
+[LMM](https://bbuchsbaum.github.io/mixeff/articles/lmm.html) ·
+[GLMM](https://bbuchsbaum.github.io/mixeff/articles/glmm.html) ·
+[Migrate from lme4](https://bbuchsbaum.github.io/mixeff/articles/lme4-migration.html) ·
+[Reference](https://bbuchsbaum.github.io/mixeff/reference/)
 
 ## Why mixeff?
 
